@@ -1,0 +1,129 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.14217,
+          -2.75881
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-11-30T07:52:00.000000Z",
+        "date_hotspot_ori": "2026-11-30T07:52:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.75881,
+        "long": 116.14217,
+        "sumber": "NASA-MODIS",
+        "ori_sumber": null,
+        "date_hotspot": "Senin, 30 November 2026 14:52:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 46,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Siayuh",
+        "kecamatan": "Kelumpang Barat",
+        "kabkota": "Kotabaru",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.33389,
+          -2.81866
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-11-29T17:58:00.000000Z",
+        "date_hotspot_ori": "2026-11-29T17:58:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.81866,
+        "long": 116.33389,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Senin, 30 November 2026 00:58:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Sulangkit",
+        "kecamatan": "Kelumpang Utara",
+        "kabkota": "Kotabaru",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.09724,
+          -3.96469
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-11-29T17:58:00.000000Z",
+        "date_hotspot_ori": "2026-11-29T17:58:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -3.96469,
+        "long": 116.09724,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Senin, 30 November 2026 00:58:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Bandar Raya",
+        "kecamatan": "Pulau Laut Tanjung Selayar",
+        "kabkota": "Kotabaru",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.25791,
+          -3.84209
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-11-29T17:58:00.000000Z",
+        "date_hotspot_ori": "2026-11-29T17:58:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -3.84209,
+        "long": 115.25791,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Senin, 30 November 2026 00:58:00",
+        "desa_id": null,
+        "counter": 5,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Kintap Kecil",
+        "kecamatan": "Kintap",
+        "kabkota": "Tanah Laut",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    }
+  ]
+}
