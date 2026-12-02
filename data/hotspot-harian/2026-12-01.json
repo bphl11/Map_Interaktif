@@ -1,0 +1,346 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.13413,
+          -3.20138
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-11-30T17:41:00.000000Z",
+        "date_hotspot_ori": "2026-11-30T17:41:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -3.20138,
+        "long": 116.13413,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Selasa, 01 Desember 2026 00:41:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Pantai",
+        "kecamatan": "Kelumpang Selatan",
+        "kabkota": "Kotabaru",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.10001,
+          -3.96416
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-11-30T17:41:00.000000Z",
+        "date_hotspot_ori": "2026-11-30T17:41:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -3.96416,
+        "long": 116.10001,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Selasa, 01 Desember 2026 00:41:00",
+        "desa_id": null,
+        "counter": 2,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Bandar Raya",
+        "kecamatan": "Pulau Laut Tanjung Selayar",
+        "kabkota": "Kotabaru",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.25831,
+          -3.84057
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-11-30T17:41:00.000000Z",
+        "date_hotspot_ori": "2026-11-30T17:41:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -3.84057,
+        "long": 115.25831,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Selasa, 01 Desember 2026 00:41:00",
+        "desa_id": null,
+        "counter": 6,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Kintap Kecil",
+        "kecamatan": "Kintap",
+        "kabkota": "Tanah Laut",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.58201,
+          -1.84868
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-01T06:18:00.000000Z",
+        "date_hotspot_ori": "2026-12-01T06:18:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -1.84868,
+        "long": 115.58201,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Selasa, 01 Desember 2026 13:18:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Santuun",
+        "kecamatan": "Muara Uya",
+        "kabkota": "Tabalong",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.53745,
+          -1.94499
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-01T06:18:00.000000Z",
+        "date_hotspot_ori": "2026-12-01T06:18:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -1.94499,
+        "long": 115.53745,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Selasa, 01 Desember 2026 13:18:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Ribang",
+        "kecamatan": "Muara Uya",
+        "kabkota": "Tabalong",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.29722,
+          -2.86847
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-01T06:18:00.000000Z",
+        "date_hotspot_ori": "2026-12-01T06:18:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.86847,
+        "long": 116.29722,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Selasa, 01 Desember 2026 13:18:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Mangga",
+        "kecamatan": "Kelumpang Utara",
+        "kabkota": "Kotabaru",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.78917,
+          -3.04615
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-01T06:18:00.000000Z",
+        "date_hotspot_ori": "2026-12-01T06:18:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -3.04615,
+        "long": 114.78917,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Selasa, 01 Desember 2026 13:18:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Sawahan",
+        "kecamatan": "Cerbon",
+        "kabkota": "Barito Kuala",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.29474,
+          -2.86816
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-01T06:18:00.000000Z",
+        "date_hotspot_ori": "2026-12-01T06:18:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.86816,
+        "long": 116.29474,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Selasa, 01 Desember 2026 13:18:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Mangga",
+        "kecamatan": "Kelumpang Utara",
+        "kabkota": "Kotabaru",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.78516,
+          -3.04678
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-01T06:18:00.000000Z",
+        "date_hotspot_ori": "2026-12-01T06:18:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -3.04678,
+        "long": 114.78516,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Selasa, 01 Desember 2026 13:18:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Simpang Nungki",
+        "kecamatan": "Cerbon",
+        "kabkota": "Barito Kuala",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.1083,
+          -2.75105
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-01T06:18:00.000000Z",
+        "date_hotspot_ori": "2026-12-01T06:18:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.75105,
+        "long": 116.1083,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Selasa, 01 Desember 2026 13:18:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Siayuh",
+        "kecamatan": "Kelumpang Barat",
+        "kabkota": "Kotabaru",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.24066,
+          -2.94235
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-01T06:18:00.000000Z",
+        "date_hotspot_ori": "2026-12-01T06:18:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.94235,
+        "long": 115.24066,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Selasa, 01 Desember 2026 13:18:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Binderang",
+        "kecamatan": "Lokpaikat",
+        "kabkota": "Tapin",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    }
+  ]
+}
