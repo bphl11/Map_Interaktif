@@ -1,0 +1,160 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.8087,
+          -3.61436
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-11T17:34:00.000000Z",
+        "date_hotspot_ori": "2026-12-11T17:34:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -3.61436,
+        "long": 115.8087,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Sabtu, 12 Desember 2026 00:34:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Sungailoban",
+        "kecamatan": "Sungai Loban",
+        "kabkota": "Tanah Bumbu",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.12173,
+          -3.08716
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-12T06:12:00.000000Z",
+        "date_hotspot_ori": "2026-12-12T06:12:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -3.08716,
+        "long": 115.12173,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Sabtu, 12 Desember 2026 13:12:00",
+        "desa_id": null,
+        "counter": 2,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Tatakan",
+        "kecamatan": "Tapin Selatan",
+        "kabkota": "Tapin",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.64304,
+          -4.15619
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-12T06:12:00.000000Z",
+        "date_hotspot_ori": "2026-12-12T06:12:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -4.15619,
+        "long": 114.64304,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Sabtu, 12 Desember 2026 13:12:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Batakan",
+        "kecamatan": "Panyipatan",
+        "kabkota": "Tanah Laut",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.12244,
+          -3.0834
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-12T06:12:00.000000Z",
+        "date_hotspot_ori": "2026-12-12T06:12:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -3.0834,
+        "long": 115.12244,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Sabtu, 12 Desember 2026 13:12:00",
+        "desa_id": null,
+        "counter": 2,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Tatakan",
+        "kecamatan": "Tapin Selatan",
+        "kabkota": "Tapin",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.12115,
+          -3.08323
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-12T06:12:00.000000Z",
+        "date_hotspot_ori": "2026-12-12T06:12:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -3.08323,
+        "long": 115.12115,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Sabtu, 12 Desember 2026 13:12:00",
+        "desa_id": null,
+        "counter": 2,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Tatakan",
+        "kecamatan": "Tapin Selatan",
+        "kabkota": "Tapin",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    }
+  ]
+}
