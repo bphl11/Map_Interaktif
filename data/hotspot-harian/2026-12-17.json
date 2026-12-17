@@ -1,0 +1,439 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.49496,
+          -2.21062
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-16T17:41:00.000000Z",
+        "date_hotspot_ori": "2026-12-16T17:41:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.21062,
+        "long": 115.49496,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Kamis, 17 Desember 2026 00:41:00",
+        "desa_id": null,
+        "counter": 2,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Lok Batung",
+        "kecamatan": "Paringin",
+        "kabkota": "Balangan",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.49886,
+          -2.21126
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-16T17:41:00.000000Z",
+        "date_hotspot_ori": "2026-12-16T17:41:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.21126,
+        "long": 115.49886,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Kamis, 17 Desember 2026 00:41:00",
+        "desa_id": null,
+        "counter": 2,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Lok Batung",
+        "kecamatan": "Paringin",
+        "kabkota": "Balangan",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.79215,
+          -3.05852
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-16T17:41:00.000000Z",
+        "date_hotspot_ori": "2026-12-16T17:41:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -3.05852,
+        "long": 115.79215,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Kamis, 17 Desember 2026 00:41:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Cantung Kiri Hulu",
+        "kecamatan": "Hampang",
+        "kabkota": "Kotabaru",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.31467,
+          -2.79348
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-16T17:41:00.000000Z",
+        "date_hotspot_ori": "2026-12-16T17:41:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.79348,
+        "long": 115.31467,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Kamis, 17 Desember 2026 00:41:00",
+        "desa_id": null,
+        "counter": 2,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Madang",
+        "kecamatan": "Padang Batung",
+        "kabkota": "Hulu Sungai Selatan",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.31637,
+          -2.80816
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-16T17:41:00.000000Z",
+        "date_hotspot_ori": "2026-12-16T17:41:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.80816,
+        "long": 115.31637,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Kamis, 17 Desember 2026 00:41:00",
+        "desa_id": null,
+        "counter": 2,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Kaliring",
+        "kecamatan": "Padang Batung",
+        "kabkota": "Hulu Sungai Selatan",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.25928,
+          -3.84272
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-16T17:41:00.000000Z",
+        "date_hotspot_ori": "2026-12-16T17:41:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -3.84272,
+        "long": 115.25928,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Kamis, 17 Desember 2026 00:41:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Kintap Kecil",
+        "kecamatan": "Kintap",
+        "kabkota": "Tanah Laut",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.30846,
+          -2.80691
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-16T17:41:00.000000Z",
+        "date_hotspot_ori": "2026-12-16T17:41:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.80691,
+        "long": 115.30846,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Kamis, 17 Desember 2026 00:41:00",
+        "desa_id": null,
+        "counter": 2,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Kaliring",
+        "kecamatan": "Padang Batung",
+        "kabkota": "Hulu Sungai Selatan",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.23186,
+          -2.94342
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-16T17:41:00.000000Z",
+        "date_hotspot_ori": "2026-12-16T17:41:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.94342,
+        "long": 115.23186,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Kamis, 17 Desember 2026 00:41:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Binderang",
+        "kecamatan": "Lokpaikat",
+        "kabkota": "Tapin",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.23585,
+          -2.94407
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-16T17:41:00.000000Z",
+        "date_hotspot_ori": "2026-12-16T17:41:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.94407,
+        "long": 115.23585,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Kamis, 17 Desember 2026 00:41:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Binderang",
+        "kecamatan": "Lokpaikat",
+        "kabkota": "Tapin",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.31413,
+          -2.797
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-16T17:41:00.000000Z",
+        "date_hotspot_ori": "2026-12-16T17:41:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.797,
+        "long": 115.31413,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Kamis, 17 Desember 2026 00:41:00",
+        "desa_id": null,
+        "counter": 2,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Kaliring",
+        "kecamatan": "Padang Batung",
+        "kabkota": "Hulu Sungai Selatan",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.24036,
+          -2.94119
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-16T17:41:00.000000Z",
+        "date_hotspot_ori": "2026-12-16T17:41:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.94119,
+        "long": 115.24036,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Kamis, 17 Desember 2026 00:41:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Binderang",
+        "kecamatan": "Lokpaikat",
+        "kabkota": "Tapin",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.2398,
+          -2.94471
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-16T17:41:00.000000Z",
+        "date_hotspot_ori": "2026-12-16T17:41:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.94471,
+        "long": 115.2398,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Kamis, 17 Desember 2026 00:41:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Binderang",
+        "kecamatan": "Lokpaikat",
+        "kabkota": "Tapin",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.49784,
+          -2.2102
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-16T17:41:00.000000Z",
+        "date_hotspot_ori": "2026-12-16T17:41:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.2102,
+        "long": 115.49784,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Kamis, 17 Desember 2026 00:41:00",
+        "desa_id": null,
+        "counter": 2,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Lok Batung",
+        "kecamatan": "Paringin",
+        "kabkota": "Balangan",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.2364,
+          -2.94054
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-16T17:41:00.000000Z",
+        "date_hotspot_ori": "2026-12-16T17:41:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.94054,
+        "long": 115.2364,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Kamis, 17 Desember 2026 00:41:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Binderang",
+        "kecamatan": "Lokpaikat",
+        "kabkota": "Tapin",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
+    }
+  ]
+}
