@@ -110,22 +110,18 @@
             kabupatenSiap = true;
         }
 
-        return kawasanSiap || pbphSiap || kabupatenSiap;
+        return kawasanSiap && pbphSiap && kabupatenSiap;
     }
 
-    // Layer GeoJSON dimuat asinkron, sehingga simbologi diterapkan ulang
-    // beberapa kali sampai seluruh layer utama tersedia.
+    // Coba ulang hanya sampai layer utama siap; hentikan timer lebih awal
+    // agar tidak terus membebani browser setelah simbologi terpasang.
     let percobaan = 0;
-    const timer = window.setInterval(function () {
-        terapkanSimbologi();
+    function tungguLayerDanTerapkan() {
+        const semuaSiap = terapkanSimbologi();
         percobaan += 1;
-
-        if (percobaan >= 60) {
-            window.clearInterval(timer);
+        if (!semuaSiap && percobaan < 60) {
+            window.setTimeout(tungguLayerDanTerapkan, 500);
         }
-    }, 500);
-
-    window.setTimeout(terapkanSimbologi, 100);
-    window.setTimeout(terapkanSimbologi, 1500);
-    window.setTimeout(terapkanSimbologi, 5000);
+    }
+    window.setTimeout(tungguLayerDanTerapkan, 100);
 })();
