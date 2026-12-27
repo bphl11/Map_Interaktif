@@ -103,6 +103,8 @@ function markup(o){
  if(o.type==='scale')return '<div class="mls-object-scale">'+scaleMarkup()+'</div>';
  if(o.type==='north')return '<div class="mls-object-north">▲<small>'+esc(o.text||'N')+'</small></div>';
  if(o.type==='inset')return '<div class="mls-object-inset">'+insetMarkup(o)+'</div>';
+ if(o.type==='metadata')return '<div class="mls-object-metadata">'+esc(o.text).replace(/\n/g,'<br>')+'</div>';
+ if(o.type==='note')return '<div class="mls-object-note">'+esc(o.text).replace(/\n/g,'<br>')+'</div>';
  if(o.type==='image')return '<img alt="Gambar layout" src="'+escA(o.src||'')+'" style="width:100%;height:100%;object-fit:contain">';
  return '<div class="mls-object-text">'+esc(o.text).replace(/\n/g,'<br>')+'</div>';
 }
