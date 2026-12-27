@@ -2170,15 +2170,14 @@ function closeSidebarMobile() {
         }
 
 
-        // Refresh ukuran Leaflet setelah sidebar tertutup
+        // Refresh ukuran Leaflet setelah sidebar tertutup.
+        // Lewati callback jika map sedang dipindahkan ke Layout Studio.
         setTimeout(function () {
-
+            const layoutStudio = document.getElementById("mapLayoutStudio");
+            if (layoutStudio && !layoutStudio.hidden) return;
             if (typeof map !== "undefined" && map) {
-
-                map.invalidateSize(true);
-
+                map.invalidateSize({ pan: false, debounceMoveend: true });
             }
-
         }, 400);
 
     }
