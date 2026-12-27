@@ -381,3 +381,23 @@ label{font-size:12px;font-weight:600;margin-top:10px;display:block;}
 
     .leaflet-control-scale{z-index:7000 !important;}
 }
+
+
+/* Filter Select2: tetap terisolasi dari Map Layout Studio */
+#sidebar .menu-child .select2-container{width:100% !important;max-width:100%;box-sizing:border-box;}
+#sidebar .menu-child .select2-container--default .select2-selection--multiple{
+    min-height:38px;border:1px solid #cbd5d1;border-radius:6px;background:#fff;
+    padding:2px 5px;box-sizing:border-box;
+}
+#sidebar .menu-child .select2-container--default.select2-container--focus .select2-selection--multiple{
+    border-color:#537b61;box-shadow:0 0 0 2px rgba(83,123,97,.12);
+}
+#sidebar .menu-child .select2-container--default .select2-selection--multiple .select2-selection__choice{
+    background:#edf4ee;border:1px solid #d5e3d7;border-radius:4px;color:#294333;
+    margin:3px 4px 2px 0;padding:2px 6px;
+}
+#sidebar .menu-child .select2-dropdown{z-index:6000;}
+.select2-unavailable #sidebar .menu-child select[multiple]{
+    display:block;width:100%;max-width:100%;min-height:40px;height:40px;overflow:auto;
+    border:1px solid #cbd5d1;border-radius:6px;background:#fff;padding:4px;
+}

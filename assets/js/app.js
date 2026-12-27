@@ -1536,21 +1536,38 @@ fetch("Kabupaten.geojson")
 // AKTIFKAN SELECT2
 // =======================
 
-$('#filterF2025').select2({
-    placeholder:"Pilih Kategori"
-});
+// Inisialisasi Select2 secara aman. index.html menyediakan CDN cadangan.
+// Jika kedua CDN Select2 gagal, app.js tetap berjalan dengan select native.
+(function initFilterSelects(){
+    const filterSelects = [
+        ['#filterF2025', 'Pilih Kategori'],
+        ['#filterNama', 'Pilih Nama PBPH'],
+        ['#filterIndustri', 'Pilih Industri 6000 UP'],
+        ['#filterKabupaten', 'Pilih Kabupaten']
+    ];
 
-$('#filterNama').select2({
-    placeholder:"Pilih Nama PBPH"
-});
+    if (!window.jQuery) {
+        console.error('jQuery tidak tersedia. Periksa CDN utama dan cadangan.');
+        return;
+    }
 
-$('#filterIndustri').select2({
-    placeholder:"Pilih Industri 6000 UP"
-});
-    
-$('#filterKabupaten').select2({
-    placeholder:"Pilih Kabupaten"
-});
+    if (!$.fn || typeof $.fn.select2 !== 'function') {
+        console.warn('Select2 tidak tersedia. Filter memakai fallback native; penyaringan tetap aktif.');
+        document.documentElement.classList.add('select2-unavailable');
+        return;
+    }
+
+    filterSelects.forEach(([selector, placeholder]) => {
+        const $select = $(selector);
+        if (!$select.length || $select.data('select2')) return;
+        $select.select2({
+            width: '100%',
+            placeholder,
+            closeOnSelect: false,
+            allowClear: true
+        });
+    });
+})();
 // =======================
 // LOAD OPTION DINAMIS
 // =======================
