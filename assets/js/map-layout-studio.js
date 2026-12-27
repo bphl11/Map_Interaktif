@@ -113,6 +113,16 @@ function render(){
  pct(frame,model.frame);objects.innerHTML='';
  model.items.forEach((o,i)=>{const el=document.createElement('div');el.className='mls-object'+(selected===o.id?' selected':'');el.dataset.id=o.id;el.hidden=o.visible===false;pct(el,o);el.style.zIndex=String(10+i);el.style.fontSize=(o.fontSize||10)+'px';el.style.fontWeight=o.bold?'800':'400';el.style.textAlign=o.align||'left';el.style.color=o.color||'#17231a';el.style.background=o.background||'transparent';el.style.border=o.border?'1px solid '+(o.borderColor||'#647568'):'none';el.innerHTML='<span class="mls-object-header">'+esc(o.name||o.type)+'</span>'+markup(o)+'<span class="mls-resize"></span>';el.addEventListener('pointerdown',beginDrag);el.addEventListener('click',e=>{e.stopPropagation();select(o.id)});objects.appendChild(el);if(o.type==='inset'&&o.visible!==false)initInsetMap(o)});
  renderLayers();renderInspector();buttons();drawGrid();
+ const inset=model.items.find(x=>x.type==='inset');
+ if($('mlsInsetVisible'))$('mlsInsetVisible').checked=!!inset&&inset.visible!==false;
+ if(inset){
+  if($('mlsInsetBasemap'))$('mlsInsetBasemap').value=inset.insetBasemap||'esri-gray';
+  if($('mlsInsetContent'))$('mlsInsetContent').value=inset.insetContent||'indonesia';
+  if($('mlsInsetArea'))$('mlsInsetArea').value=inset.insetArea||4;
+  if($('mlsInsetAreaValue'))$('mlsInsetAreaValue').textContent=inset.insetArea||4;
+  if($('mlsInsetSize'))$('mlsInsetSize').value=inset.w||27;
+  if($('mlsInsetSizeValue'))$('mlsInsetSizeValue').textContent=inset.w||27;
+ }
 }
 function renderLayers(){
  const ul=$('mlsLayers');ul.innerHTML='';const mapli=document.createElement('li');mapli.className=selected==='__map__'?'active':'';mapli.textContent='▦ Peta utama';mapli.onclick=()=>select('__map__');ul.appendChild(mapli);
@@ -179,7 +189,7 @@ function close(){
  queueMapResize();
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(model));say('Layout tersimpan di browser ini')}catch(e){say('Gagal menyimpan: '+e.message)}}
-function load(){try{let s=JSON.parse(localStorage.getItem(KEY)||'null');return s&&Array.isArray(s.items)?s:defaults()}catch(e){return defaults()}}
+function load(){try{let saved=JSON.parse(localStorage.getItem(KEY)||'null');if(!saved||!Array.isArray(saved.items))return defaults();if(!saved.template)return defaults();return saved}catch(e){return defaults()}}
 function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function exportJSON(){download('layout-bphl-xi.json',JSON.stringify(model,null,2),'application/json')}
 function doPrint(){map.invalidateSize({pan:false});const [pw,ph]=dims();document.documentElement.style.setProperty('--mls-print-size',model.paper);document.documentElement.style.setProperty('--mls-print-orientation',model.orientation);document.documentElement.style.setProperty('--mls-print-width',pw+'mm');document.documentElement.style.setProperty('--mls-print-height',ph+'mm');document.body.classList.add('mls-printing');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('mls-printing'),800)},250)}
@@ -196,7 +206,7 @@ function bind(){
  $('mlsInsetBasemap').onchange=e=>{const o=model.items.find(x=>x.type==='inset');if(!o)return;snap();o.insetBasemap=e.target.value;render()};
  $('mlsInsetContent').onchange=e=>{const o=model.items.find(x=>x.type==='inset');if(!o)return;snap();o.insetContent=e.target.value;render()};
  $('mlsInsetArea').onchange=e=>{const o=model.items.find(x=>x.type==='inset');if(!o)return;snap();o.insetArea=Number(e.target.value);render()};
- $('mlsInsetSize').onchange=e=>{const o=model.items.find(x=>x.type==='inset');if(!o)return;snap();o.w=Number(e.target.value);o.insetSize=o.w;render()};
+ $('mlsInsetSize').onchange=e=>{const o=model.items.find(x=>x.type==='inset');if(!o)return;snap();o.w=Math.min(27,Number(e.target.value));o.insetSize=o.w;render()};
 $('mlsImportJson').onclick=()=>$('mlsJsonFile').click();$('mlsJsonFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const v=JSON.parse(rd.result);if(!Array.isArray(v.items)||!v.frame||!paper[v.paper])throw new Error('Struktur layout tidak valid');snap();model=v;selected=null;render();say('Layout JSON berhasil diimpor')}catch(err){say('JSON tidak valid: '+err.message)}};rd.readAsText(f);e.target.value=''};$('mlsUndo').onclick=()=>{if(!history.length)return;future.push(copy(model));model=history.pop();render()};$('mlsRedo').onclick=()=>{if(!future.length)return;history.push(copy(model));model=future.pop();render()};
  page.addEventListener('click',e=>{if(e.target===page||e.target===objects)select(null)});
  document.addEventListener('keydown',e=>{if(!opened)return;if(e.key==='Escape')close();if((e.key==='Delete'||e.key==='Backspace')&&selected&&selected!=='__map__'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){$('mlsDelete')?.click()}});
