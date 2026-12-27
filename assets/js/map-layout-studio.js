@@ -230,11 +230,23 @@ function renderInspector(){
   const mode=o.scaleMode||'rounded',denom=o.scaleDenominator||1500000;
   s+='<div class="mls-scale-editor"><strong>Pengaturan skala peta</strong><label class="mls-field">Mode skala<select id="mlsScaleMode"><option value="auto" '+(mode==='auto'?'selected':'')+'>Otomatis mengikuti peta</option><option value="rounded" '+(mode==='rounded'?'selected':'')+'>Otomatis dibulatkan</option><option value="manual" '+(mode==='manual'?'selected':'')+'>Manual (1 : n)</option></select></label><label class="mls-field">Penyebut skala<input id="mlsScaleDenominator" type="number" min="1000" max="100000000" step="1000" value="'+esc(denom)+'" '+(mode==='manual'?'':'disabled')+'></label><label class="mls-field">Pilihan skala<select id="mlsScalePreset"><option value="">Pilih skala standar…</option>'+[250000,500000,750000,1000000,1250000,1500000,2000000,2500000,5000000,10000000].map(v=>'<option value="'+v+'">1 : '+v.toLocaleString('id-ID')+'</option>').join('')+'</select></label><p class="mls-muted">Skala manual mengubah zoom peta utama agar skala numerik dan skala grafis tetap sesuai saat dicetak 100%.</p><button type="button" class="mls-btn" id="mlsApplyScale">Terapkan skala</button></div>';
  }
+ if(o.type==='legend'){
+  const selectedSources=Array.isArray(o.legendSources)?o.legendSources:[];
+  s+='<div class="mls-legend-source"><strong>Sumber legenda dari aplikasi</strong><label class="mls-field">Pilih layer sumber<select id="mlsLegendSources" multiple size="6">'+legendSources.map(src=>{const available=!!getLegendLayer(src.id),selected=selectedSources.includes(src.id);return '<option value="'+src.id+'" '+(selected?'selected ':'')+(!available?'disabled':'')+'>'+esc(src.label)+(available?'':' (tidak tersedia)')+'</option>'}).join('')+'</select></label><p class="mls-muted">Legenda dibuat dari layer aplikasi yang dipilih. Warna kategori kawasan mengikuti simbologi layer Kawasan Hutan.</p><button type="button" class="mls-btn" id="mlsApplyLegendSources">Ambil legenda dari layer terpilih</button></div>';
+ }
  if(o.type!=='image')s+='<label class="mls-field">Isi / teks<textarea data-prop="text">'+esc(o.text||'')+'</textarea></label>';
  s+='<div class="mls-field-row">'+field('Ukuran font (px)','fontSize',o.fontSize||10)+'<label class="mls-field">Perataan<select data-prop="align"><option value="left" '+(o.align==='left'?'selected':'')+'>Kiri</option><option value="center" '+(o.align==='center'?'selected':'')+'>Tengah</option><option value="right" '+(o.align==='right'?'selected':'')+'>Kanan</option></select></label></div><div class="mls-field-row"><label class="mls-field">Warna teks<input data-prop="color" type="color" value="'+escA(o.color||'#17231a')+'"></label><label class="mls-field">Warna latar<input data-prop="background" type="color" value="'+escA(o.background&&o.background!=='transparent'?o.background:'#ffffff')+'"></label></div><label class="mls-field"><span><input type="checkbox" data-prop="border" '+(o.border?'checked':'')+'> Garis tepi</span></label><label class="mls-field"><span><input type="checkbox" data-prop="bold" '+(o.bold?'checked':'')+'> Tebal</span></label><button class="mls-btn" id="mlsDelete">Hapus objek</button>';
  }else s+='<p class="mls-muted">Extent peta mengikuti peta aktif. Gunakan zoom/pan peta sebelum menata elemen.</p>';
  box.innerHTML=s;
  box.querySelectorAll('[data-prop]').forEach(inp=>inp.addEventListener('change',()=>{snap();let k=inp.dataset.prop,v=inp.type==='checkbox'?inp.checked:inp.value;if(['x','y','w','h'].includes(k)){v=parseFloat(v)||0;v=v/(k==='x'||k==='w'?w:h)*100}if(k==='fontSize')v=parseFloat(v)||10;o[k]=v;render()}));
+ const legendSelect=$('mlsLegendSources'),legendApply=$('mlsApplyLegendSources');
+ if(o.type==='legend'&&legendApply&&legendSelect)legendApply.onclick=()=>{
+  const ids=Array.from(legendSelect.selectedOptions).map(x=>x.value);
+  if(!ids.length){say('Pilih minimal satu layer sumber legenda.');return}
+  const entries=legendEntriesFromSources(ids);
+  if(!entries.length){say('Layer terpilih belum memiliki data yang dapat dijadikan legenda.');return}
+  snap();o.legendSources=ids;o.legendEntries=entries;render();say('Legenda diperbarui dari '+ids.length+' layer aplikasi.');
+ };
  const del=$('mlsDelete');if(del)del.onclick=()=>{snap();model.items=model.items.filter(x=>x.id!==selected);selected=null;render()};
  if(o.type==='scale'){
   const modeEl=$('mlsScaleMode'),denomEl=$('mlsScaleDenominator'),presetEl=$('mlsScalePreset'),applyBtn=$('mlsApplyScale');
