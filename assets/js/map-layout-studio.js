@@ -89,7 +89,8 @@ function applyScaleDenominator(target){
   if(!Number.isFinite(current)||current<=0)throw new Error('Skala peta belum dapat dihitung');
   const nextZoom=map.getZoom()+Math.log2(current/target);
   if(nextZoom<map.getMinZoom()||nextZoom>map.getMaxZoom()){say('Skala di luar rentang zoom peta. Ubah penyebut atau cakupan peta.');return false}
-  if(oldZoomSnap===null)oldZoomSnap=map.options.zoomSnap;\n  map.options.zoomSnap=0.01;
+  if(oldZoomSnap===null)oldZoomSnap=map.options.zoomSnap;
+  map.options.zoomSnap=0.01;
   map.setZoom(nextZoom,{animate:false});
   say('Skala diterapkan: 1 : '+target.toLocaleString('id-ID'));
   return true;
