@@ -19,7 +19,7 @@ const defaults=()=>({paper:'A3',orientation:'landscape',template:'bphl-cartograp
 {id:uid(),type:'inset',name:'Diagram lokasi Indonesia',text:'DIAGRAM LOKASI\nINDONESIA',x:72,y:25,w:27,h:37,fontSize:8,align:'left',insetBasemap:'esri-gray',insetContent:'indonesia',insetArea:4,insetSize:27},
 {id:uid(),type:'metadata',name:'Informasi peta',text:'INFORMASI PETA\nEdisi                 : Edisi I - 2026\nProyeksi             : Transverse Mercator (UTM)\nSistem grid         : Geografis (DMS) dan UTM Zona 50S\nDatum horizontal: WGS 1984',x:72,y:64,w:27,h:10,fontSize:7,align:'left'},
 {id:uid(),type:'note',name:'Hak cipta',text:'Hak Cipta: Hak cipta dilindungi undang-undang. Dilarang memperbanyak, mengubah, atau menyebarluaskan peta ini tanpa izin tertulis dari penerbit.',x:72,y:75,w:27,h:5,fontSize:7,align:'left'},
-{id:uid(),type:'legend',name:'Keterangan',text:'Batas Provinsi|#5476c8\nBatas desa/kelurahan|#777777\nGrid geografis|#4b91bf',x:72,y:81,w:27,h:10,fontSize:7,align:'left'},
+{id:uid(),type:'legend',name:'Keterangan',text:'',legendSources:[],legendEntries:[],x:72,y:81,w:27,h:10,fontSize:7,align:'left'},
 {id:uid(),type:'metadata',name:'Sumber data dan riwayat',text:'SUMBER DATA DAN RIWAYAT PETA\nPeta dasar: Esri, HERE, Garmin\nBatas Administrasi BIG, 2022\nDibuat: 27 Desember 2026',x:72,y:93,w:27,h:6,fontSize:7,align:'left'}
 ]});
 function say(t){$('mlsStatus').textContent=t}
@@ -113,7 +113,54 @@ function scaleMarkup(o){
  else if(mode==='rounded'&&denom)denom=Math.round(roundScaleDenominator(denom));
  return '<b>SKALA</b><div style="font-weight:700;margin:2px 0">1 : '+(denom?denom.toLocaleString('id-ID'):'—')+'</div><div class="mls-scale-line" style="width:'+barMm+'mm;margin-left:auto;margin-right:auto"></div><div>0 — '+fmt(distance/2)+' — '+fmt(distance)+'</div><small>Cetak 100% / ukuran aktual</small>';
 }
-function legendMarkup(o){return '<div class="mls-legend-title">LEGENDA</div>'+String(o.text||'').split('\n').filter(Boolean).map(s=>{let p=s.split('|');return '<div class="mls-legend-item"><i class="mls-swatch" style="background:'+escA(p[1]||'#aaa')+'"></i>'+esc(p[0])+'</div>'}).join('')}
+const legendSources=[
+ {id:'kabupatenLayer',label:'Batas Kabupaten',kind:'line'},
+ {id:'kawasanLayer',label:'Kawasan Hutan (HL/HPT/HP/HPK/HK)',kind:'polygon'},
+ {id:'pbphLayer',label:'PBPH',kind:'line'},
+ {id:'industriLayer',label:'Industri 6000 UP',kind:'point'},
+ {id:'uploadLayer',label:'SHP yang diunggah',kind:'polygon'},
+ {id:'hotspotSipongiLayer',label:'Hotspot SiPongi',kind:'point'}
+];
+function getLegendLayer(id){try{return window[id]||null}catch(e){return null}}
+function collectLegendFeatures(layer,out=[]){
+ if(!layer||typeof layer.eachLayer!=='function')return out;
+ layer.eachLayer(child=>{if(child&&child.feature)out.push(child);else if(child&&typeof child.eachLayer==='function')collectLegendFeatures(child,out)});
+ return out;
+}
+function layerStyleForLegend(source,feature,child){
+ try{
+  if(source.id==='kawasanLayer'&&typeof window.styleKawasan==='function')return window.styleKawasan(feature)||{};
+  if(source.id==='pbphLayer'&&typeof window.stylePBPH==='function')return window.stylePBPH(feature)||{};
+  const parent=getLegendLayer(source.id),fn=parent&&parent.options&&parent.options.style;
+  if(typeof fn==='function')return fn(feature)||{};
+  return (child&&child.options)||(parent&&parent.options)||{};
+ }catch(e){return (child&&child.options)||{}}
+}
+function legendEntriesForSource(id){
+ const source=legendSources.find(x=>x.id===id),layer=getLegendLayer(id);if(!source||!layer)return [];
+ const children=collectLegendFeatures(layer),entries=[];
+ if(id==='kawasanLayer'){
+  const seen=new Set();
+  children.forEach(child=>{const f=child.feature||{},p=f.properties||{},name=String(p.F2025||'').trim();if(!name||seen.has(name))return;seen.add(name);const st=layerStyleForLegend(source,f,child);entries.push({label:name,color:st.fillColor||st.color||'#aaa',kind:'polygon'})});
+  return entries;
+ }
+ if(id==='kabupatenLayer')return [{label:'Batas Kabupaten',color:(layer.options&&layer.options.style&&layer.options.style.color)||'#005eff',kind:'line'}];
+ if(id==='pbphLayer')return [{label:'Batas PBPH',color:'#ff6600',kind:'line'}];
+ if(id==='industriLayer')return [{label:'Industri 6000 UP',color:'#cc0000',kind:'point'}];
+ if(id==='hotspotSipongiLayer')return [{label:'Hotspot SiPongi',color:'#d93636',kind:'point'}];
+ if(id==='uploadLayer'){
+  if(!children.length)return [{label:'SHP yang diunggah',color:'#00bfa5',kind:'polygon'}];
+  const seen=new Set();
+  children.forEach(child=>{const f=child.feature||{},p=f.properties||{},name=String(p.F2025||p.KATEGORI||p.JENIS||p.STATUS||'Data SHP').trim();if(seen.has(name))return;seen.add(name);const st=layerStyleForLegend(source,f,child);entries.push({label:name,color:st.fillColor||st.color||'#00bfa5',kind:source.kind})});
+  return entries;
+ }
+ return [{label:source.label,color:'#777',kind:source.kind}];
+}
+function legendEntriesFromSources(ids){const seen=new Set(),out=[];(ids||[]).forEach(id=>legendEntriesForSource(id).forEach(e=>{const key=e.label+'|'+e.color+'|'+e.kind;if(!seen.has(key)){seen.add(key);out.push(e)}}));return out}
+function legendMarkup(o){
+ const entries=Array.isArray(o.legendEntries)&&o.legendEntries.length?o.legendEntries:String(o.text||'').split('\n').filter(Boolean).map(line=>{const p=line.split('|');return {label:p[0],color:p[1]||'#aaa',kind:'polygon'}});
+ return '<div class="mls-legend-title">LEGENDA</div>'+entries.map(e=>'<div class="mls-legend-item"><i class="mls-swatch mls-swatch--'+escA(e.kind||'polygon')+'" style="--mls-swatch-color:'+escA(e.color||'#aaa')+'"></i><span>'+esc(e.label)+'</span></div>').join('')+(entries.length?'':'<div class="mls-legend-empty">Pilih layer sumber untuk membuat legenda.</div>');
+}
 function insetMarkup(o){return '<div class="mls-inset-heading">'+esc(String(o.text||'DIAGRAM LOKASI').replace(/\n/g,' '))+'</div><div class="mls-inset-map" id="mlsInset_'+escA(o.id)+'"></div><small class="mls-inset-caption">'+(o.insetContent==='main'?'Cakupan peta utama':o.insetContent==='kalsel'?'Kalimantan Selatan':'Indonesia')+'</small>'}
 function initInsetMap(o){
  const id='mlsInset_'+o.id,el=$(id);if(!el||!window.L)return;
@@ -139,7 +186,7 @@ function markup(o){
  if(o.type==='subtitle')return '<div class="mls-object-subtitle">'+esc(o.text)+'</div>';
  if(o.type==='legend')return '<div class="mls-object-legend">'+legendMarkup(o)+'</div>';
  if(o.type==='scale')return '<div class="mls-object-scale">'+scaleMarkup(o)+'</div>';
- if(o.type==='north')return '<div class="mls-object-north">▲<small>'+esc(o.text||'N')+'</small></div>';
+ if(o.type==='north')return '<div class="mls-object-north"><svg viewBox="0 0 100 120" role="img" aria-label="Kompas arah utara"><text x="50" y="13" text-anchor="middle" class="mls-compass-label">'+esc(o.text||'U')+'</text><circle cx="50" cy="67" r="38" class="mls-compass-ring"/><path d="M50 25 L62 66 L50 58 L38 66 Z" class="mls-compass-north"/><path d="M50 109 L62 68 L50 76 L38 68 Z" class="mls-compass-south"/><path d="M50 29 L50 105 M12 67 L88 67" class="mls-compass-cross"/></svg></div>';
  if(o.type==='inset')return '<div class="mls-object-inset">'+insetMarkup(o)+'</div>';
  if(o.type==='metadata')return '<div class="mls-object-metadata">'+esc(o.text).replace(/\n/g,'<br>')+'</div>';
  if(o.type==='note')return '<div class="mls-object-note">'+esc(o.text).replace(/\n/g,'<br>')+'</div>';
@@ -177,14 +224,26 @@ function renderInspector(){
  if(selected!=='__map__'){
  s+=field('Nama objek','name',o.name,'text');
  if(o.type==='scale'){
-  const mode=o.scaleMode||'rounded',denom=o.scaleDenominator||1500000;
+  const mode=o.scaleMode||'auto',denom=o.scaleDenominator||1500000;
   s+='<div class="mls-scale-editor"><strong>Pengaturan skala peta</strong><label class="mls-field">Mode skala<select id="mlsScaleMode"><option value="auto" '+(mode==='auto'?'selected':'')+'>Otomatis mengikuti peta</option><option value="rounded" '+(mode==='rounded'?'selected':'')+'>Otomatis dibulatkan</option><option value="manual" '+(mode==='manual'?'selected':'')+'>Manual (1 : n)</option></select></label><label class="mls-field">Penyebut skala<input id="mlsScaleDenominator" type="number" min="1000" max="100000000" step="1000" value="'+esc(denom)+'" '+(mode==='manual'?'':'disabled')+'></label><label class="mls-field">Pilihan skala<select id="mlsScalePreset"><option value="">Pilih skala standar…</option>'+[250000,500000,750000,1000000,1250000,1500000,2000000,2500000,5000000,10000000].map(v=>'<option value="'+v+'">1 : '+v.toLocaleString('id-ID')+'</option>').join('')+'</select></label><p class="mls-muted">Skala manual mengubah zoom peta utama agar skala numerik dan skala grafis tetap sesuai saat dicetak 100%.</p><button type="button" class="mls-btn" id="mlsApplyScale">Terapkan skala</button></div>';
+ }
+ if(o.type==='legend'){
+  const selectedSources=Array.isArray(o.legendSources)?o.legendSources:[];
+  s+='<div class="mls-legend-source"><strong>Sumber legenda dari aplikasi</strong><label class="mls-field">Pilih layer sumber<select id="mlsLegendSources" multiple size="6">'+legendSources.map(src=>{const available=!!getLegendLayer(src.id),selected=selectedSources.includes(src.id);return '<option value="'+src.id+'" '+(selected?'selected ':'')+(!available?'disabled':'')+'>'+esc(src.label)+(available?'':' (tidak tersedia)')+'</option>'}).join('')+'</select></label><p class="mls-muted">Legenda dibuat dari layer aplikasi yang dipilih. Warna kategori kawasan mengikuti simbologi layer Kawasan Hutan.</p><button type="button" class="mls-btn" id="mlsApplyLegendSources">Ambil legenda dari layer terpilih</button></div>';
  }
  if(o.type!=='image')s+='<label class="mls-field">Isi / teks<textarea data-prop="text">'+esc(o.text||'')+'</textarea></label>';
  s+='<div class="mls-field-row">'+field('Ukuran font (px)','fontSize',o.fontSize||10)+'<label class="mls-field">Perataan<select data-prop="align"><option value="left" '+(o.align==='left'?'selected':'')+'>Kiri</option><option value="center" '+(o.align==='center'?'selected':'')+'>Tengah</option><option value="right" '+(o.align==='right'?'selected':'')+'>Kanan</option></select></label></div><div class="mls-field-row"><label class="mls-field">Warna teks<input data-prop="color" type="color" value="'+escA(o.color||'#17231a')+'"></label><label class="mls-field">Warna latar<input data-prop="background" type="color" value="'+escA(o.background&&o.background!=='transparent'?o.background:'#ffffff')+'"></label></div><label class="mls-field"><span><input type="checkbox" data-prop="border" '+(o.border?'checked':'')+'> Garis tepi</span></label><label class="mls-field"><span><input type="checkbox" data-prop="bold" '+(o.bold?'checked':'')+'> Tebal</span></label><button class="mls-btn" id="mlsDelete">Hapus objek</button>';
  }else s+='<p class="mls-muted">Extent peta mengikuti peta aktif. Gunakan zoom/pan peta sebelum menata elemen.</p>';
  box.innerHTML=s;
  box.querySelectorAll('[data-prop]').forEach(inp=>inp.addEventListener('change',()=>{snap();let k=inp.dataset.prop,v=inp.type==='checkbox'?inp.checked:inp.value;if(['x','y','w','h'].includes(k)){v=parseFloat(v)||0;v=v/(k==='x'||k==='w'?w:h)*100}if(k==='fontSize')v=parseFloat(v)||10;o[k]=v;render()}));
+ const legendSelect=$('mlsLegendSources'),legendApply=$('mlsApplyLegendSources');
+ if(o.type==='legend'&&legendApply&&legendSelect)legendApply.onclick=()=>{
+  const ids=Array.from(legendSelect.selectedOptions).map(x=>x.value);
+  if(!ids.length){say('Pilih minimal satu layer sumber legenda.');return}
+  const entries=legendEntriesFromSources(ids);
+  if(!entries.length){say('Layer terpilih belum memiliki data yang dapat dijadikan legenda.');return}
+  snap();o.legendSources=ids;o.legendEntries=entries;render();say('Legenda diperbarui dari '+ids.length+' layer aplikasi.');
+ };
  const del=$('mlsDelete');if(del)del.onclick=()=>{snap();model.items=model.items.filter(x=>x.id!==selected);selected=null;render()};
  if(o.type==='scale'){
   const modeEl=$('mlsScaleMode'),denomEl=$('mlsScaleDenominator'),presetEl=$('mlsScalePreset'),applyBtn=$('mlsApplyScale');
@@ -199,7 +258,7 @@ function beginDrag(e){
 function moveDrag(e){if(!drag)return;const el=objects.querySelector('[data-id="'+drag.id+'"]');if(!el)return;let dx=(e.clientX-drag.x)/drag.pw*100,dy=(e.clientY-drag.y)/drag.ph*100,o=model.items.find(x=>x.id===drag.id),r=drag.rect;if(drag.resize){o.w=Math.max(2,r.w+dx);o.h=Math.max(1,r.h+dy)}else{o.x=Math.max(0,Math.min(100-r.w,r.x+dx));o.y=Math.max(0,Math.min(100-r.h,r.y+dy))}pct(el,o)}
 function endDrag(e){if(!drag)return;const el=e.currentTarget;el.removeEventListener('pointermove',moveDrag);drag=null;render()}
 function add(type,extra={}){
- const presets={title:['Judul baru','Teks judul'],subtitle:['Subjudul','Keterangan instansi'],text:['Teks','Tulis keterangan'],note:['Keterangan','Catatan peta'],legend:['Legenda','HL|#58a832\nHPT|#a4dc42\nHP|#f3e94e'],scale:['Skala',''],north:['Arah utara','N'],inset:['Peta indeks','INDONESIA · KALIMANTAN SELATAN'],metadata:['Metadata','Sumber data: ...\nTahun data: ...\nSistem koordinat: ...']};
+ const presets={title:['Judul baru','Teks judul'],subtitle:['Subjudul','Keterangan instansi'],text:['Teks','Tulis keterangan'],note:['Keterangan','Catatan peta'],legend:['Legenda',''],scale:['Skala',''],north:['Arah utara','N'],inset:['Peta indeks','INDONESIA · KALIMANTAN SELATAN'],metadata:['Metadata','Sumber data: ...\nTahun data: ...\nSistem koordinat: ...']};
  const p=presets[type]||['Objek',''];snap();const o={id:uid(),type,name:p[0],text:p[1],x:30,y:35,w:type==='title'?40:20,h:type==='title'?7:12,fontSize:10,align:'left',visible:true,...extra};model.items.push(o);selected=o.id;render();say('Elemen ditambahkan');
 }
 function setPaper(p,o){model.paper=p;model.orientation=o;render()}
@@ -240,7 +299,7 @@ function close(){
  queueMapResize();
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(model));say('Layout tersimpan di browser ini')}catch(e){say('Gagal menyimpan: '+e.message)}}
-function load(){try{let saved=JSON.parse(localStorage.getItem(KEY)||'null');if(!saved||!Array.isArray(saved.items))return defaults();if(!saved.template)return defaults();return saved}catch(e){return defaults()}}
+function load(){try{let saved=JSON.parse(localStorage.getItem(KEY)||'null');if(!saved||!Array.isArray(saved.items))return defaults();if(!saved.template)return defaults();saved.items.forEach(o=>{if(o.type==='legend'&&!Array.isArray(o.legendSources)&&!Array.isArray(o.legendEntries)&&o.text==='Batas Provinsi|#5476c8\nBatas desa/kelurahan|#777777\nGrid geografis|#4b91bf')o.text=''});return saved}catch(e){return defaults()}}
 function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function exportJSON(){download('layout-bphl-xi.json',JSON.stringify(model,null,2),'application/json')}
 function doPrint(){map.invalidateSize({pan:false});const [pw,ph]=dims();document.documentElement.style.setProperty('--mls-print-size',model.paper);document.documentElement.style.setProperty('--mls-print-orientation',model.orientation);document.documentElement.style.setProperty('--mls-print-width',pw+'mm');document.documentElement.style.setProperty('--mls-print-height',ph+'mm');document.body.classList.add('mls-printing');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('mls-printing'),800)},250)}

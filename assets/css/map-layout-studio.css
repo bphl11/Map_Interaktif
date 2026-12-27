@@ -103,3 +103,35 @@
 .mls-scale-editor input:disabled{background:#edf0f4;color:#788392}
 .mls-scale-editor .mls-muted{font-size:10px;line-height:1.45;color:#64748b}
 .mls-scale-editor .mls-btn{width:100%;padding:8px;border:0;border-radius:5px;background:#315d37;color:#fff;font-weight:700;cursor:pointer}
+
+/* Layout preview: hide interactive map controls, popups and tooltips.
+   Spatial data layers remain visible and are rendered from the application map. */
+#map.mls-live-map .leaflet-control-container,
+#map.mls-live-map .leaflet-popup-pane,
+#map.mls-live-map .leaflet-tooltip-pane{display:none!important}
+/* Alignment in the inspector controls all text elements inside a layout object. */
+.mls-object>.mls-object-title,.mls-object>.mls-object-subtitle,.mls-object>.mls-object-text,
+.mls-object>.mls-object-metadata,.mls-object>.mls-object-note,.mls-object>.mls-object-scale,
+.mls-object>.mls-object-legend,.mls-object>.mls-object-inset{text-align:inherit!important}
+.mls-object-legend .mls-legend-title{text-align:inherit!important}
+.mls-object-north{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.mls-object-north svg{width:100%;height:100%;max-width:100%;max-height:100%;overflow:visible}
+.mls-compass-label{font:800 15px Arial,sans-serif;fill:#17243b}
+.mls-compass-ring{fill:#fff;fill-opacity:.88;stroke:#17243b;stroke-width:2.2}
+.mls-compass-north{fill:#17243b;stroke:#17243b;stroke-width:1}
+.mls-compass-south{fill:#fff;stroke:#17243b;stroke-width:1}
+.mls-compass-cross{fill:none;stroke:#17243b;stroke-width:1;opacity:.55}
+.mls-legend-source{margin:10px 0;padding:10px;border:1px solid #d5ded7;border-radius:8px;background:#f7faf8}
+.mls-legend-source>strong{display:block;color:#254832;font-size:12px;margin-bottom:6px}
+.mls-legend-source select{min-height:112px}
+.mls-legend-source .mls-muted{font-size:10px;line-height:1.45}
+.mls-legend-empty{font-size:9px;color:#66756b;font-style:italic;padding:4px 0}
+.mls-swatch{flex:0 0 14px;width:14px;height:9px;background:var(--mls-swatch-color,#aaa);border:1px solid #68776c}
+.mls-swatch--line{height:0;border:0;border-top:2px solid var(--mls-swatch-color,#777);background:transparent}
+.mls-swatch--point{width:9px;height:9px;flex-basis:9px;border-radius:50%;border:1px solid var(--mls-swatch-color,#777);background:var(--mls-swatch-color,#777)}
+.mls-legend-item span{min-width:0;overflow-wrap:anywhere}
+@media print{
+ #map.mls-live-map .leaflet-control-container,#map.mls-live-map .leaflet-popup-pane,#map.mls-live-map .leaflet-tooltip-pane{display:none!important}
+ .mls-object.selected{outline:none!important}
+ .mls-object .mls-resize,.mls-object-header{display:none!important}
+}
