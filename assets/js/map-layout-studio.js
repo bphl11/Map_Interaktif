@@ -233,6 +233,7 @@ function close(){
  if(placeholder&&placeholder.parentNode){placeholder.parentNode.insertBefore($('map'),placeholder);placeholder.remove()}
  else if(oldParent)oldParent.insertBefore($('map'),oldNext);
  if(gridSvg){gridSvg.remove();gridSvg=null}
+ if(oldZoomSnap!==null){map.options.zoomSnap=oldZoomSnap;oldZoomSnap=null}
  queueMapResize();
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(model));say('Layout tersimpan di browser ini')}catch(e){say('Gagal menyimpan: '+e.message)}}
