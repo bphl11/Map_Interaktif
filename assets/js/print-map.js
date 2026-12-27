@@ -156,7 +156,13 @@
         const center = map.getBounds().getCenter();
         // Leaflet EPSG:3857 resolution at zoom 0, corrected for latitude.
         const zoom = Math.log2((156543.03392804097 * Math.cos(center.lat * Math.PI / 180)) / (n * 0.0002645833333333333));
-        if (Number.isFinite(zoom)) map.setZoom(Math.max(0, Math.min(19, zoom)), { animate: false });
+        if (Number.isFinite(zoom)) {
+            // Nonaktifkan snapping sesaat agar skala manual dapat memakai fractional zoom.
+            const oldSnap = map.options.zoomSnap;
+            map.options.zoomSnap = 0;
+            map.setZoom(Math.max(0, Math.min(19, zoom)), { animate: false });
+            map.options.zoomSnap = oldSnap;
+        }
     }
     function niceDistance(m) {
         const candidates = [50,100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000,100000,200000,250000];
@@ -175,8 +181,12 @@
     function updateScale(c) {
         const widthM = mapWidthGroundMeters();
         const denom = Math.max(1, Math.round(widthM / (c.mapW / 1000)));
-        const shown = scaleMode.value === 'manual' ? Number(scaleDenominator.value) : denom;
-        printScaleText.textContent = '1 : ' + Math.round(shown).toLocaleString('id-ID');
+        // Tampilkan skala yang benar-benar dihasilkan viewport, termasuk setelah zoom manual.
+        printScaleText.textContent = '1 : ' + denom.toLocaleString('id-ID');
+        if (scaleMode.value === 'manual' && Math.abs(denom - Number(scaleDenominator.value)) / Number(scaleDenominator.value) > 0.02) {
+            scaleValidation.textContent = 'Skala aktual berbeda lebih dari 2% dari target. Periksa ukuran cetak dan pengaturan zoom browser.';
+            scaleValidation.style.color = '#b3261e';
+        }
         const distance = niceDistance(widthM / 5);
         const mm = Math.max(20, Math.min(65, (distance / widthM) * c.mapW));
         printScaleGraphic.innerHTML = '<div class="print-scale-bar" style="width:' + mm + 'mm"><span></span><span></span><span></span><span></span></div><div class="print-scale-labels" style="width:' + mm + 'mm"><span>0</span><span>' + fmtDistance(distance/2) + '</span><span>' + fmtDistance(distance) + '</span></div>';
