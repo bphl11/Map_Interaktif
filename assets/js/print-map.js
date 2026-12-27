@@ -136,7 +136,7 @@
         if (typeof window.proj4 !== 'function') messages.push('Library PROJ4 tidak tersedia; grid UTM tidak dapat dihitung.');
         if (!Number.isFinite(info.zone) || info.zone < 1 || info.zone > 60) messages.push('Zona UTM harus berada pada rentang 1–60.');
         if (b.getSouth() < -80 || b.getNorth() > 84) messages.push('Sebagian extent berada di luar cakupan lintang UTM standar (-80° s.d. 84°).');
-        if (westZone !== eastZone) messages.push('Extent melintasi zona UTM ' + westZone + ' dan ' + eastZone + '; satu zona UTM dapat menimbulkan distorsi. Pilih zona yang sesuai atau persempit extent.');
+        if (utmZoneSelect.value === 'auto' && westZone !== eastZone) messages.push('Extent melintasi zona UTM ' + westZone + ' dan ' + eastZone + '; satu zona UTM dapat menimbulkan distorsi. Pilih zona UTM manual yang sesuai atau persempit extent.');
         if (scaleMode.value === 'manual') {
             const n = Number(scaleDenominator.value);
             if (!Number.isFinite(n) || n < 1000 || n > 5000000) messages.push('Penyebut skala manual harus antara 1.000 dan 5.000.000.');
@@ -259,8 +259,8 @@
             let d=''; for(let i=0;i<=30;i++){const lat=b.getSouth()+latSpan*i/30;const [x,y]=pointXY(lat,lon);d+=(i?' L ':'M ')+x+' '+y;}
             gridSvg.appendChild(svgEl('path',{d,class:'print-grid-line print-grid-geographic'}));
             const x=pointXY(b.getNorth(),lon)[0];
-            addGridLabel(lon.toFixed(3)+'° BT',x,2,'top');
-            addGridLabel(lon.toFixed(3)+'° BT',x,height-2,'bottom');
+            addGridLabel(Math.abs(lon).toFixed(3)+'° '+(lon < 0 ? 'BB' : 'BT'),x,2,'top');
+            addGridLabel(Math.abs(lon).toFixed(3)+'° '+(lon < 0 ? 'BB' : 'BT'),x,height-2,'bottom');
         }
         const startLat=Math.ceil(b.getSouth()/latStep)*latStep;
         for(let lat=startLat;lat<=b.getNorth();lat+=latStep){
@@ -302,6 +302,7 @@
     }
     function createCoordinateGrid(c) {
         coordinateGrid.innerHTML='';
+        gridSvg.replaceChildren();
         coordinateGrid.appendChild(gridSvg);
         if(!showCoordinates.checked && !showUtmGrid.checked) return;
         const rect=map.getContainer().getBoundingClientRect(), width=rect.width, height=rect.height;
