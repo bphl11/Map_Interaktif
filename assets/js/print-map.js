@@ -137,7 +137,7 @@
             if (typeof window.proj4 !== 'function') messages.push('Library PROJ4 tidak tersedia; grid UTM tidak dapat dihitung.');
             if (!Number.isFinite(info.zone) || info.zone < 1 || info.zone > 60) messages.push('Zona UTM harus berada pada rentang 1–60.');
             if (b.getSouth() < -80 || b.getNorth() > 84) messages.push('Sebagian extent berada di luar cakupan lintang UTM standar (-80° s.d. 84°).');
-            if (utmZoneSelect.value === 'auto' && westZone !== eastZone) messages.push('Extent melintasi zona UTM ' + westZone + ' dan ' + eastZone + '; satu zona UTM dapat menimbulkan distorsi. Pilih zona UTM manual yang sesuai atau persempit extent.');
+            if (westZone !== eastZone) messages.push('Cakupan peta melintasi zona UTM ' + westZone + '–' + eastZone + '. Matikan grid UTM dan gunakan grid geografis untuk peta regional, atau persempit extent ke satu zona UTM.');
         }
         if (scaleMode.value === 'manual') {
             const n = Number(scaleDenominator.value);
@@ -241,8 +241,12 @@
         return el;
     }
     function gridInterval(span, candidates) {
-        const target = span / 5;
+        // Target sekitar empat interval pada satu sisi bidang peta.
+        const target = span / 4;
         return candidates.reduce((a,b) => Math.abs(b-target) < Math.abs(a-target) ? b : a, candidates[0]);
+    }
+    function adaptiveUtmInterval(span) {
+        return gridInterval(span, [100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000]);
     }
     function pointXY(lat, lon) {
         const p = map.latLngToContainerPoint([lat,lon]);
@@ -281,7 +285,7 @@
             .map(ll=>proj4('EPSG:4326',crs,ll));
         const xs=corners.map(p=>p[0]), ys=corners.map(p=>p[1]);
         const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
-        const step=gridInterval(Math.max(maxX-minX,maxY-minY),[100,200,500,1000,2000,5000,10000,20000]);
+        const step=adaptiveUtmInterval(Math.max(maxX-minX,maxY-minY));
         const xStart=Math.ceil(minX/step)*step, yStart=Math.ceil(minY/step)*step;
         for(let x=xStart;x<=maxX;x+=step){
             let d='';
@@ -318,7 +322,9 @@
     }
     function updateFooterMeta() {
         const info=getProjectionInfo();
-        footerMeta.textContent=info.crs+' • Dibuat: '+new Date().toLocaleDateString('id-ID');
+        const b=map.getBounds(), crosses=utmZone(b.getWest())!==utmZone(b.getEast());
+        const crs=showUtmGrid.checked && !crosses ? info.crs : 'WGS 84 • Koordinat geografis';
+        footerMeta.textContent=crs+' • Dibuat: '+new Date().toLocaleDateString('id-ID');
     }
     function updateLayout() {
         const c=applyPaperLayout();
