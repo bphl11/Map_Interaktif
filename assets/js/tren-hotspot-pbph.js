@@ -255,7 +255,7 @@
   ensurePanel();
   if (document.body && typeof MutationObserver !== 'undefined') {
     const panelObserver = new MutationObserver(() => ensurePanel());
-    panelObserver.observe(document.body, { childList: true, subtree: true });
+    panelObserver.observe(document.body, { childList: true });
   }
   window.refreshTrenHotspotPBPH = async function () {
     await loadStoredData();
