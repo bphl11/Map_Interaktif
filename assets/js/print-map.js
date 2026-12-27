@@ -190,7 +190,16 @@
     function mapWidthGroundMeters() {
         // Jarak geodesik menghindari distorsi satu zona UTM untuk peta regional lintas zona.
         const b = map.getBounds(), center = b.getCenter();
-        return L.latLng(center.lat, b.getWest()).distanceTo(L.latLng(center.lat, b.getEast()));
+        // Aproksimasi panjang paralel dengan segmen geodesik kecil, bukan satu chord lintas wilayah.
+        const segments = 64;
+        let total = 0, previous = L.latLng(center.lat, b.getWest());
+        for (let i = 1; i <= segments; i++) {
+            const lon = b.getWest() + (b.getEast() - b.getWest()) * i / segments;
+            const next = L.latLng(center.lat, lon);
+            total += previous.distanceTo(next);
+            previous = next;
+        }
+        return total;
     }
     function updateScale(c) {
         const widthM = mapWidthGroundMeters();
