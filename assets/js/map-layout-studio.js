@@ -227,7 +227,7 @@ function renderInspector(){
  if(selected!=='__map__'){
  s+=field('Nama objek','name',o.name,'text');
  if(o.type==='scale'){
-  const mode=o.scaleMode||'rounded',denom=o.scaleDenominator||1500000;
+  const mode=o.scaleMode||'auto',denom=o.scaleDenominator||1500000;
   s+='<div class="mls-scale-editor"><strong>Pengaturan skala peta</strong><label class="mls-field">Mode skala<select id="mlsScaleMode"><option value="auto" '+(mode==='auto'?'selected':'')+'>Otomatis mengikuti peta</option><option value="rounded" '+(mode==='rounded'?'selected':'')+'>Otomatis dibulatkan</option><option value="manual" '+(mode==='manual'?'selected':'')+'>Manual (1 : n)</option></select></label><label class="mls-field">Penyebut skala<input id="mlsScaleDenominator" type="number" min="1000" max="100000000" step="1000" value="'+esc(denom)+'" '+(mode==='manual'?'':'disabled')+'></label><label class="mls-field">Pilihan skala<select id="mlsScalePreset"><option value="">Pilih skala standar…</option>'+[250000,500000,750000,1000000,1250000,1500000,2000000,2500000,5000000,10000000].map(v=>'<option value="'+v+'">1 : '+v.toLocaleString('id-ID')+'</option>').join('')+'</select></label><p class="mls-muted">Skala manual mengubah zoom peta utama agar skala numerik dan skala grafis tetap sesuai saat dicetak 100%.</p><button type="button" class="mls-btn" id="mlsApplyScale">Terapkan skala</button></div>';
  }
  if(o.type==='legend'){
