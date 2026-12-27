@@ -125,5 +125,6 @@ function bind(){
  document.addEventListener('keydown',e=>{if(!opened)return;if(e.key==='Escape')close();if((e.key==='Delete'||e.key==='Backspace')&&selected&&selected!=='__map__'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){$('mlsDelete')?.click()}});
  window.addEventListener('afterprint',()=>document.body.classList.remove('mls-printing'));map.on('moveend zoomend resize',()=>{if(opened){renderObjects();drawGrid()}});
 }
+window.openMapLayoutStudio=open;
 bind();
 })();
