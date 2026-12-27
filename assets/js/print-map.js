@@ -142,7 +142,7 @@
             if (typeof window.proj4 !== 'function') messages.push('Library PROJ4 tidak tersedia; grid UTM tidak dapat dihitung.');
             if (!Number.isFinite(info.zone) || info.zone < 1 || info.zone > 60) messages.push('Zona UTM harus berada pada rentang 1–60.');
             if (b.getSouth() < -80 || b.getNorth() > 84) messages.push('Sebagian extent berada di luar cakupan lintang UTM standar (-80° s.d. 84°).');
-            if (utmZoneSelect.value === 'auto' && westZone !== eastZone) messages.push('Extent melintasi zona UTM ' + westZone + ' dan ' + eastZone + '; satu zona UTM dapat menimbulkan distorsi. Pilih zona UTM manual yang sesuai atau persempit extent.');
+            if (westZone !== eastZone) messages.push('Cakupan peta melintasi zona UTM ' + westZone + '–' + eastZone + '. Matikan grid UTM dan gunakan grid geografis untuk peta regional, atau persempit extent ke satu zona UTM.');
         }
         if (scaleMode.value === 'manual') {
             const n = Number(scaleDenominator.value);
