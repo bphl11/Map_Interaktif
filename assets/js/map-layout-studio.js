@@ -46,7 +46,8 @@ function snap(){history.push(copy(model));if(history.length>40)history.shift();f
 function buttons(){$('mlsUndo').disabled=!history.length;$('mlsRedo').disabled=!future.length}
 function dims(){const [w,h]=size();return [w,h]}
 function pct(el,o){el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.width=o.w+'%';el.style.height=o.h+'%'}
-function niceDistance(m){const p=10**Math.floor(Math.log10(Math.max(1,m))),n=m/p;return (n>=5?5:n>=2?2:1)*p}\nfunction fmt(m){return m>=1000?(m/1000).toLocaleString('id-ID',{maximumFractionDigits:1})+' km':m.toLocaleString('id-ID')+' m'}
+function niceDistance(m){const p=10**Math.floor(Math.log10(Math.max(1,m))),n=m/p;return (n>=5?5:n>=2?2:1)*p}
+function fmt(m){return m>=1000?(m/1000).toLocaleString('id-ID',{maximumFractionDigits:1})+' km':m.toLocaleString('id-ID')+' m'}
 function scaleMarkup(){
  let distance=50000,barMm=34,denom=0;
  try{const b=map.getBounds(),lat=b.getCenter().lat;let total=0,prev=L.latLng(lat,b.getWest());for(let i=1;i<=64;i++){let p=L.latLng(lat,b.getWest()+(b.getEast()-b.getWest())*i/64);total+=prev.distanceTo(p);prev=p}const mapWidthMm=dims()[0]*model.frame.w/100;distance=niceDistance(total*34/mapWidthMm);barMm=distance/total*mapWidthMm;denom=Math.round(total/(mapWidthMm/1000))}
