@@ -43,3 +43,25 @@
  .print-summary-row i[style*="#FF5EFF"]{border-color:#FF5EFF!important}
  .print-summary-row i[style*="#AD3FFF"]{border-color:#AD3FFF!important}
 }
+
+
+/* =====================================================
+   INFORMASI TEPI PETA + GRID KARTOGRAFI UTM/GEOGRAFIS
+===================================================== */
+#printGridSvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.print-grid-line{fill:none;vector-effect:non-scaling-stroke}
+.print-grid-geographic{stroke:rgba(20,75,120,.62);stroke-width:.7;stroke-dasharray:3 3}
+.print-grid-utm{stroke:rgba(25,85,45,.72);stroke-width:.85;stroke-dasharray:5 2}
+.print-grid-label{position:absolute;z-index:4;white-space:nowrap;background:rgba(255,255,255,.92);border:.2mm solid #777;padding:.5mm .8mm;font:6pt Arial,sans-serif;color:#111;line-height:1;transform:translate(-50%,-50%)}
+.print-grid-label.left{transform:translateY(-50%);left:1mm!important}
+.print-grid-label.top{transform:translate(-50%,0)}
+.print-grid-label.bottom{transform:translate(-50%,-100%)}
+# 【printFooterMeta】{font-size:6.5pt}
+@media print{
+ .print-coordinate-grid{overflow:visible!important}
+ .print-grid-label{font-size:5.8pt!important;padding:.35mm .55mm!important}
+ .print-grid-geographic{stroke:#245b8b!important;stroke-width:.55!important;stroke-dasharray:2 2!important}
+ .print-grid-utm{stroke:#27613b!important;stroke-width:.7!important;stroke-dasharray:4 2!important}
+ .print-page-footer{justify-content:space-between!important;gap:5mm!important}
+ .print-page-footer span{max-width:48%;font-size:6.5pt!important}
+}

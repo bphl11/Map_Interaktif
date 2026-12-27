@@ -1,352 +1,382 @@
 // =====================================================
-// CETAK PETA PROFESIONAL
-// Fit otomatis ke kertas, skala otomatis, legenda sesuai peta,
-// koordinat geografis rapi, arah utara, dan informasi luas.
+// CETAK PETA KARTOGRAFI - LAYOUT BIG + TEMATIK KEHUTANAN
+// Grid UTM WGS84 + gratikul geografis, skala auto/manual,
+// metadata peta, dan validasi sistem referensi.
 // =====================================================
 (function () {
     'use strict';
 
-    const modal = document.getElementById('printMapModal');
-    const titleInput = document.getElementById('printMapTitle');
-    const subtitleInput = document.getElementById('printMapSubtitle');
-    const noteInput = document.getElementById('printMapNote');
-    const paperSize = document.getElementById('printPaperSize');
-    const orientation = document.getElementById('printOrientation');
-    const showLegend = document.getElementById('printShowLegend');
-    const showScale = document.getElementById('printShowScale');
-    const showCoordinates = document.getElementById('printShowCoordinates');
-    const showNorthArrow = document.getElementById('printShowNorthArrow');
-    const showFilterNote = document.getElementById('printShowFilterNote');
+    const $id = id => document.getElementById(id);
+    const modal = $id('printMapModal');
+    if (!modal || !window.map || !window.L) return;
 
-    const printTitle = document.getElementById('printLayoutTitle');
-    const printSubtitle = document.getElementById('printLayoutSubtitle');
-    const printNote = document.getElementById('printLayoutNote');
-    const printLegend = document.getElementById('printLegend');
-    const printLegendItems = document.getElementById('printLegendItems');
-    const coordinateGrid = document.getElementById('printCoordinateGrid');
-    const printScaleBox = document.getElementById('printScaleBox');
-    const printScaleText = document.getElementById('printScaleText');
-    const printScaleGraphic = document.getElementById('printScaleGraphic');
-    const printNorthArrow = document.getElementById('printNorthArrow');
-    const printFilterSummary = document.getElementById('printFilterSummary');
+    const titleInput = $id('printMapTitle');
+    const subtitleInput = $id('printMapSubtitle');
+    const noteInput = $id('printMapNote');
+    const paperSize = $id('printPaperSize');
+    const orientation = $id('printOrientation');
+    const scaleMode = $id('printScaleMode');
+    const scaleDenominator = $id('printScaleDenominator');
+    const scaleValidation = $id('printScaleValidation');
+    const utmZoneSelect = $id('printUtmZone');
+    const showLegend = $id('printShowLegend');
+    const showScale = $id('printShowScale');
+    const showCoordinates = $id('printShowCoordinates');
+    const showUtmGrid = $id('printShowUtmGrid');
+    const showNorthArrow = $id('printShowNorthArrow');
+    const showFilterNote = $id('printShowFilterNote');
+
+    const printTitle = $id('printLayoutTitle');
+    const printSubtitle = $id('printLayoutSubtitle');
+    const printNote = $id('printLayoutNote');
+    const printLegend = $id('printLegend');
+    const printLegendItems = $id('printLegendItems');
+    const coordinateGrid = $id('printCoordinateGrid');
+    const gridSvg = $id('printGridSvg');
+    const printScaleBox = $id('printScaleBox');
+    const printScaleText = $id('printScaleText');
+    const printScaleGraphic = $id('printScaleGraphic');
+    const printNorthArrow = $id('printNorthArrow');
+    const printFilterSummary = $id('printFilterSummary');
+    const footerMeta = $id('printFooterMeta');
 
     let originalView = null;
     let originalStyle = null;
     let printPrepared = false;
     let printPageStyle = null;
+    let lastValidation = { valid: true, messages: [] };
 
     const PAPER_MM = { A4: [210, 297], A3: [297, 420] };
-
-    // Sama persis dengan warna simbologi SK 399/2024 pada peta.
     const COLORS = {
-        'KSA/KPA': '#AD3FFF',
-        'KSA': '#AD3FFF',
-        'KPA': '#AD3FFF',
-        'HK': '#AD3FFF',
-        'HL': '#02AD00',
-        'HPT': '#8AF200',
-        'HP': '#FFFF00',
-        'HPK': '#FF5EFF',
-        'APL': '#FFFFFF'
+        'KSA/KPA': '#AD3FFF', KSA: '#AD3FFF', KPA: '#AD3FFF', HK: '#AD3FFF',
+        HL: '#02AD00', HPT: '#8AF200', HP: '#FFFF00', HPK: '#FF5EFF', APL: '#FFFFFF'
     };
 
     function values(selector) {
         if (typeof window.$ === 'function') {
-            const v = $(selector).val();
+            const v = window.$(selector).val();
             return Array.isArray(v) ? v.filter(Boolean) : [];
         }
         const el = document.querySelector(selector);
-        return el ? Array.from(el.selectedOptions).map(o => o.value).filter(Boolean) : [];
+        return el ? Array.from(el.selectedOptions || []).map(o => o.value).filter(Boolean) : [];
     }
-
     function esc(v) {
-        return String(v || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' })[c]);
+        return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({
+            '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+        })[c]);
     }
-
     function filterText() {
         const p = [];
-        const kab = values('#filterKabupaten');
-        const kaw = values('#filterF2025');
-        const pbph = values('#filterNama');
-        const ind = values('#filterIndustri');
-        if (kab.length) p.push(`Kabupaten: ${kab.join(', ')}`);
-        if (kaw.length) p.push(`Kawasan: ${kaw.join(', ')}`);
-        if (pbph.length) p.push(`PBPH: ${pbph.join(', ')}`);
-        if (ind.length) p.push(`Industri: ${ind.join(', ')}`);
+        const kab = values('#filterKabupaten'), kaw = values('#filterF2025');
+        const pbph = values('#filterNama'), ind = values('#filterIndustri');
+        if (kab.length) p.push('Kabupaten: ' + kab.join(', '));
+        if (kaw.length) p.push('Kawasan: ' + kaw.join(', '));
+        if (pbph.length) p.push('PBPH: ' + pbph.join(', '));
+        if (ind.length) p.push('Industri: ' + ind.join(', '));
         return p.length ? p.join(' • ') : 'Tampilan seluruh data yang aktif';
     }
-
     function paperConfig() {
-        let [shortSide, longSide] = PAPER_MM[paperSize.value] || PAPER_MM.A4;
-        const w = orientation.value === 'portrait' ? shortSide : longSide;
-        const h = orientation.value === 'portrait' ? longSide : shortSide;
+        const pair = PAPER_MM[paperSize.value] || PAPER_MM.A3;
+        const w = orientation.value === 'portrait' ? pair[0] : pair[1];
+        const h = orientation.value === 'portrait' ? pair[1] : pair[0];
         const margin = paperSize.value === 'A3' ? 10 : 8;
         const header = paperSize.value === 'A3' ? 36 : 30;
-        const footer = paperSize.value === 'A3' ? 14 : 12;
-        return {
-            paper: paperSize.value,
-            orientation: orientation.value,
-            w, h, margin, header, footer,
-            mapW: w - margin * 2,
-            mapH: h - margin - header - footer
-        };
+        const footer = paperSize.value === 'A3' ? 16 : 13;
+        return { paper: paperSize.value, orientation: orientation.value, w, h, margin, header, footer,
+            mapW: w - margin * 2, mapH: h - margin - header - footer };
     }
-
     function applyPaperLayout() {
-        const c = paperConfig();
-        const r = document.documentElement.style;
-        r.setProperty('--print-page-w', `${c.w}mm`);
-        r.setProperty('--print-page-h', `${c.h}mm`);
-        r.setProperty('--print-margin', `${c.margin}mm`);
-        r.setProperty('--print-header-h', `${c.header}mm`);
-        r.setProperty('--print-footer-h', `${c.footer}mm`);
-        r.setProperty('--print-map-w', `${c.mapW}mm`);
-        r.setProperty('--print-map-h', `${c.mapH}mm`);
-        r.setProperty('--print-map-left', `${c.margin}mm`);
-        r.setProperty('--print-map-top', `${c.margin + c.header}mm`);
+        const c = paperConfig(), root = document.documentElement.style;
+        root.setProperty('--print-page-w', c.w + 'mm');
+        root.setProperty('--print-page-h', c.h + 'mm');
+        root.setProperty('--print-margin', c.margin + 'mm');
+        root.setProperty('--print-header-h', c.header + 'mm');
+        root.setProperty('--print-footer-h', c.footer + 'mm');
+        root.setProperty('--print-map-w', c.mapW + 'mm');
+        root.setProperty('--print-map-h', c.mapH + 'mm');
+        root.setProperty('--print-map-left', c.margin + 'mm');
+        root.setProperty('--print-map-top', (c.margin + c.header) + 'mm');
         if (printPageStyle) printPageStyle.remove();
         printPageStyle = document.createElement('style');
-        printPageStyle.textContent = `@page { size: ${paperSize.value} ${orientation.value}; margin: 0; }`;
+        printPageStyle.textContent = '@page { size: ' + c.paper + ' ' + c.orientation + '; margin: 0; }';
         document.head.appendChild(printPageStyle);
         return c;
     }
-
     function activeBounds() {
         let b = null;
-        const knownGroups = ['kawasanLayer', 'pbphLayer', 'paphLayer', 'kabupatenLayer', 'uploadedLayer', 'hotspotSipongiLayer'];
-        knownGroups.forEach(name => {
+        ['kawasanLayer','pbphLayer','paphLayer','kabupatenLayer','uploadedLayer','hotspotSipongiLayer'].forEach(name => {
             const layer = window[name];
             if (!layer || !map.hasLayer(layer) || !layer.getBounds) return;
-            try {
-                const x = layer.getBounds();
-                if (x && x.isValid()) b = b ? b.extend(x) : L.latLngBounds(x);
-            } catch (_) {}
+            try { const x = layer.getBounds(); if (x && x.isValid()) b = b ? b.extend(x) : L.latLngBounds(x); } catch (_) {}
         });
         return b && b.isValid() ? b : map.getBounds();
     }
-
     function setPrintViewport(c) {
-        const pxPerMm = 96 / 25.4;
-        const el = map.getContainer();
-        el.style.width = `${Math.round(c.mapW * pxPerMm)}px`;
-        el.style.height = `${Math.round(c.mapH * pxPerMm)}px`;
+        const pxPerMm = 96 / 25.4, el = map.getContainer();
+        el.style.width = Math.round(c.mapW * pxPerMm) + 'px';
+        el.style.height = Math.round(c.mapH * pxPerMm) + 'px';
         map.invalidateSize({ pan: false });
     }
-
-    function getScale(c) {
-        const b = map.getBounds();
-        const lat = b.getCenter().lat;
-        const widthM = L.latLng(lat, b.getWest()).distanceTo(L.latLng(lat, b.getEast()));
-        return Math.max(1, Math.round(widthM / (c.mapW / 1000)));
+    function utmZone(lon) { return Math.max(1, Math.min(60, Math.floor((lon + 180) / 6) + 1)); }
+    function utmCrs(zone, south) {
+        return '+proj=utm +zone=' + zone + (south ? ' +south' : '') + ' +datum=WGS84 +units=m +no_defs';
     }
-
+    function selectedZone(centerLon) {
+        return utmZoneSelect.value === 'auto' ? utmZone(centerLon) : Number(utmZoneSelect.value);
+    }
+    function getProjectionInfo() {
+        const center = map.getBounds().getCenter();
+        const zone = selectedZone(center.lng);
+        return { center, zone, south: center.lat < 0, crs: 'WGS 84 / UTM zone ' + zone + (center.lat < 0 ? 'S' : 'N') };
+    }
+    function validateMap(c) {
+        const info = getProjectionInfo(), b = map.getBounds();
+        const westZone = utmZone(b.getWest()), eastZone = utmZone(b.getEast());
+        const messages = [];
+        if (typeof window.proj4 !== 'function') messages.push('Library PROJ4 tidak tersedia; grid UTM tidak dapat dihitung.');
+        if (!Number.isFinite(info.zone) || info.zone < 1 || info.zone > 60) messages.push('Zona UTM harus berada pada rentang 1–60.');
+        if (b.getSouth() < -80 || b.getNorth() > 84) messages.push('Sebagian extent berada di luar cakupan lintang UTM standar (-80° s.d. 84°).');
+        if (utmZoneSelect.value === 'auto' && westZone !== eastZone) messages.push('Extent melintasi zona UTM ' + westZone + ' dan ' + eastZone + '; satu zona UTM dapat menimbulkan distorsi. Pilih zona UTM manual yang sesuai atau persempit extent.');
+        if (scaleMode.value === 'manual') {
+            const n = Number(scaleDenominator.value);
+            if (!Number.isFinite(n) || n < 1000 || n > 5000000) messages.push('Penyebut skala manual harus antara 1.000 dan 5.000.000.');
+        }
+        const valid = messages.length === 0;
+        lastValidation = { valid, messages, info };
+        if (scaleValidation) {
+            scaleValidation.textContent = messages.length ? messages.join(' ') :
+                (scaleMode.value === 'manual' ? 'Skala manual valid. Periksa cakupan fitur pada muka peta.' : 'Validasi awal berhasil • ' + info.crs);
+            scaleValidation.style.color = valid ? '#42634a' : '#b3261e';
+        }
+        return lastValidation;
+    }
+    function fitAtManualScale(c) {
+        const n = Number(scaleDenominator.value);
+        if (!Number.isFinite(n) || n <= 0) return;
+        const center = map.getBounds().getCenter();
+        // Leaflet EPSG:3857 resolution at zoom 0, corrected for latitude.
+        const zoom = Math.log2((156543.03392804097 * Math.cos(center.lat * Math.PI / 180)) / (n * 0.0002645833333333333));
+        if (Number.isFinite(zoom)) {
+            // Nonaktifkan snapping sesaat agar skala manual dapat memakai fractional zoom.
+            const oldSnap = map.options.zoomSnap;
+            map.options.zoomSnap = 0;
+            map.setZoom(Math.max(0, Math.min(19, zoom)), { animate: false });
+            map.options.zoomSnap = oldSnap;
+        }
+    }
     function niceDistance(m) {
-        const vals = [100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000,100000,200000,250000,500000];
-        return vals.reduce((a,b) => Math.abs(b - m) < Math.abs(a - m) ? b : a, vals[0]);
+        const candidates = [50,100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000,100000,200000,250000];
+        return candidates.reduce((a,b) => Math.abs(b-m) < Math.abs(a-m) ? b : a, candidates[0]);
     }
-
-    function fmtDistance(m) {
-        return m >= 1000 ? `${m / 1000} km` : `${m} m`;
+    function fmtDistance(m) { return m >= 1000 ? (m/1000).toLocaleString('id-ID') + ' km' : Math.round(m) + ' m'; }
+    function mapWidthGroundMeters() {
+        const b = map.getBounds(), center = b.getCenter(), info = getProjectionInfo();
+        if (typeof window.proj4 === 'function') {
+            const p1 = proj4('EPSG:4326', utmCrs(info.zone, info.south), [b.getWest(), center.lat]);
+            const p2 = proj4('EPSG:4326', utmCrs(info.zone, info.south), [b.getEast(), center.lat]);
+            return Math.abs(p2[0] - p1[0]);
+        }
+        return L.latLng(center.lat, b.getWest()).distanceTo(L.latLng(center.lat, b.getEast()));
     }
-
     function updateScale(c) {
-        const scale = getScale(c);
-        printScaleText.textContent = `1 : ${scale.toLocaleString('id-ID')}`;
-        const b = map.getBounds();
-        const lat = b.getCenter().lat;
-        const widthM = L.latLng(lat, b.getWest()).distanceTo(L.latLng(lat, b.getEast()));
-        const d = niceDistance(widthM / 5);
-        const mm = Math.max(28, Math.min(72, (d / widthM) * c.mapW));
-        printScaleGraphic.innerHTML = `<div class="print-scale-bar" style="width:${mm}mm"><span></span><span></span><span></span><span></span></div><div class="print-scale-labels" style="width:${mm}mm"><span>0</span><span>${fmtDistance(d/2)}</span><span>${fmtDistance(d)}</span></div>`;
+        const widthM = mapWidthGroundMeters();
+        const denom = Math.max(1, Math.round(widthM / (c.mapW / 1000)));
+        // Tampilkan skala yang benar-benar dihasilkan viewport, termasuk setelah zoom manual.
+        printScaleText.textContent = '1 : ' + denom.toLocaleString('id-ID');
+        if (scaleMode.value === 'manual' && Math.abs(denom - Number(scaleDenominator.value)) / Number(scaleDenominator.value) > 0.02) {
+            scaleValidation.textContent = 'Skala aktual berbeda lebih dari 2% dari target. Periksa ukuran cetak dan pengaturan zoom browser.';
+            scaleValidation.style.color = '#b3261e';
+        }
+        const distance = niceDistance(widthM / 5);
+        const mm = Math.max(20, Math.min(65, (distance / widthM) * c.mapW));
+        printScaleGraphic.innerHTML = '<div class="print-scale-bar" style="width:' + mm + 'mm"><span></span><span></span><span></span><span></span></div><div class="print-scale-labels" style="width:' + mm + 'mm"><span>0</span><span>' + fmtDistance(distance/2) + '</span><span>' + fmtDistance(distance) + '</span></div>';
     }
-
-    function coord(v, lat) {
-        const a = Math.abs(v);
-        const d = Math.floor(a);
-        const mf = (a - d) * 60;
-        const m = Math.floor(mf);
-        const s = Math.round((mf - m) * 60);
-        return `${d}°${String(m).padStart(2,'0')}′${String(s).padStart(2,'0')}″ ${lat ? (v >= 0 ? 'LU' : 'LS') : (v >= 0 ? 'BT' : 'BB')}`;
-    }
-
-    // Label koordinat sengaja tidak ditempatkan pada 0% dan 100% agar
-    // tidak saling bertemu/bersilangan di sudut peta.
-    function createCoordinateGrid() {
-        coordinateGrid.innerHTML = '';
-        if (!showCoordinates.checked) return;
-
-        const b = map.getBounds();
-        const positions = [20, 40, 60, 80];
-
-        positions.forEach(percent => {
-            const lng = b.getWest() + (b.getEast() - b.getWest()) * percent / 100;
-            const v = document.createElement('div');
-            v.className = 'grid-v';
-            v.style.left = `${percent}%`;
-            coordinateGrid.appendChild(v);
-
-            ['coord-top', 'coord-bottom'].forEach(pos => {
-                const e = document.createElement('span');
-                e.className = `coord-label ${pos}`;
-                e.style.left = `${percent}%`;
-                e.textContent = coord(lng, false);
-                coordinateGrid.appendChild(e);
-            });
-
-            const lat = b.getNorth() - (b.getNorth() - b.getSouth()) * percent / 100;
-            const h = document.createElement('div');
-            h.className = 'grid-h';
-            h.style.top = `${percent}%`;
-            coordinateGrid.appendChild(h);
-
-            ['coord-left', 'coord-right'].forEach(pos => {
-                const e = document.createElement('span');
-                e.className = `coord-label ${pos}`;
-                e.style.top = `${percent}%`;
-                e.textContent = coord(lat, true);
-                coordinateGrid.appendChild(e);
-            });
-        });
-    }
-
     function normalizeKawasan(k) {
         const key = String(k || '').trim().toUpperCase();
-        if (key === 'KSA' || key === 'KPA' || key === 'HK') return 'HK';
-        return key;
+        return ['KSA','KPA','HK'].includes(key) ? 'HK' : key;
     }
-
     function selectedKawasan() {
         const selected = values('#filterF2025').map(normalizeKawasan).filter(Boolean);
-        return selected.length ? [...new Set(selected)] : ['HL', 'HPT', 'HP', 'HPK', 'HK'];
+        return selected.length ? [...new Set(selected)] : ['HL','HPT','HP','HPK','HK'];
     }
-
-    function colorFor(k) {
-        const key = normalizeKawasan(k);
-        return COLORS[key] || COLORS[String(k || '').trim().toUpperCase()] || '#FFFFFF';
-    }
-
+    function colorFor(k) { const key = normalizeKawasan(k); return COLORS[key] || COLORS[String(k || '').trim().toUpperCase()] || '#FFFFFF'; }
     function buildLegend() {
-        const items = selectedKawasan()
-            .filter(k => colorFor(k))
-            .map(k => `<div class="print-legend-item"><span class="print-legend-swatch legend-color-${esc(k)}" style="background:${colorFor(k)} !important;background-color:${colorFor(k)} !important"></span><span>${esc(k)}</span></div>`);
-
-        if (window.pbphLayer && map.hasLayer(window.pbphLayer)) {
-            items.push('<div class="print-legend-item"><span class="print-legend-line print-legend-line--pbph"></span><span>PBPH</span></div>');
-        }
-        if (window.kabupatenLayer && map.hasLayer(window.kabupatenLayer)) {
-            items.push('<div class="print-legend-item"><span class="print-legend-line print-legend-line--kabupaten"></span><span>Batas Kabupaten</span></div>');
-        }
+        const items = selectedKawasan().map(k => '<div class="print-legend-item"><span class="print-legend-swatch legend-color-' + esc(k) + '" style="background:' + colorFor(k) + '"></span><span>' + esc(k) + '</span></div>');
+        if (window.pbphLayer && map.hasLayer(window.pbphLayer)) items.push('<div class="print-legend-item"><span class="print-legend-line print-legend-line--pbph"></span><span>PBPH</span></div>');
+        if (window.paphLayer && map.hasLayer(window.paphLayer)) items.push('<div class="print-legend-item"><span class="print-legend-line print-legend-line--paph"></span><span>PAPH</span></div>');
+        if (window.kabupatenLayer && map.hasLayer(window.kabupatenLayer)) items.push('<div class="print-legend-item"><span class="print-legend-line print-legend-line--kabupaten"></span><span>Batas Kabupaten</span></div>');
         printLegendItems.innerHTML = items.join('');
     }
-
     function areaSummary() {
-        const wanted = new Set(selectedKawasan());
-        const totals = {};
+        const wanted = new Set(selectedKawasan()), totals = {};
         wanted.forEach(k => totals[k] = 0);
         const selectedKab = new Set(values('#filterKabupaten').map(x => String(x).trim()));
-
         if (window.dataLuasKab && typeof window.dataLuasKab === 'object') {
-            Object.entries(window.dataLuasKab).forEach(([kab, row]) => {
+            Object.entries(window.dataLuasKab).forEach(([kab,row]) => {
                 if (selectedKab.size && !selectedKab.has(kab)) return;
-                wanted.forEach(k => { totals[k] += Number(row[k]) || 0; });
+                wanted.forEach(k => totals[k] += Number(row[k]) || 0);
             });
         }
-
-        const empty = Object.values(totals).every(v => v === 0);
-        if (empty && window.kawasanLayer && map.hasLayer(window.kawasanLayer) && window.turf) {
+        if (Object.values(totals).every(v => v === 0) && window.kawasanLayer && map.hasLayer(window.kawasanLayer) && window.turf) {
             window.kawasanLayer.eachLayer(layer => {
-                const f = layer.feature;
-                if (!f || !f.properties) return;
-                const k = normalizeKawasan(f.properties.F2025 || '');
+                const f = layer.feature, k = f && f.properties ? normalizeKawasan(f.properties.F2025 || '') : '';
                 if (!wanted.has(k)) return;
-                try { totals[k] += turf.area(f) / 10000; } catch (_) {}
+                try { totals[k] += window.turf.area(f) / 10000; } catch (_) {}
             });
         }
-
-        const filterInfo = filterText();
-        const rows = Object.entries(totals)
-            .filter(([, v]) => v > 0)
-            .map(([k, v]) => `<div class="print-summary-row"><span><i style="background:${colorFor(k)} !important;background-color:${colorFor(k)} !important"></i>${esc(k)}</span><b>${v.toLocaleString('id-ID', { maximumFractionDigits: 2 })} Ha</b></div>`);
-
-        printFilterSummary.innerHTML = `<div class="print-summary-title">INFORMASI</div><div class="print-summary-filter">${esc(filterInfo)}</div>${rows.length ? rows.join('') : '<div class="print-summary-empty">Tidak ada data luas untuk filter aktif.</div>'}`;
+        const rows = Object.entries(totals).filter(([,v]) => v > 0).map(([k,v]) =>
+            '<div class="print-summary-row"><span><i style="background:' + colorFor(k) + '"></i>' + esc(k) + '</span><b>' + v.toLocaleString('id-ID',{maximumFractionDigits:2}) + ' Ha</b></div>');
+        printFilterSummary.innerHTML = '<div class="print-summary-title">INFORMASI PETA</div><div class="print-summary-filter">' + esc(filterText()) + '</div>' +
+            (rows.length ? rows.join('') : '<div class="print-summary-empty">Data luas tidak tersedia untuk filter aktif.</div>');
     }
 
+    function svgEl(name, attrs) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', name);
+        Object.keys(attrs || {}).forEach(k => el.setAttribute(k, attrs[k]));
+        return el;
+    }
+    function gridInterval(span, candidates) {
+        const target = span / 5;
+        return candidates.reduce((a,b) => Math.abs(b-target) < Math.abs(a-target) ? b : a, candidates[0]);
+    }
+    function pointXY(lat, lon) {
+        const p = map.latLngToContainerPoint([lat,lon]);
+        return [p.x, p.y];
+    }
+    function addGridLabel(text, x, y, cls) {
+        const el = document.createElement('span');
+        el.className = 'print-grid-label ' + cls;
+        el.textContent = text;
+        el.style.left = x + 'px'; el.style.top = y + 'px';
+        coordinateGrid.appendChild(el);
+    }
+    function drawGraticule(width, height, b) {
+        const lonSpan = b.getEast()-b.getWest(), latSpan = b.getNorth()-b.getSouth();
+        const lonStep = gridInterval(lonSpan, [0.01,0.02,0.05,0.1,0.2,0.5,1,2,5]);
+        const latStep = gridInterval(latSpan, [0.01,0.02,0.05,0.1,0.2,0.5,1,2,5]);
+        const startLon = Math.ceil(b.getWest()/lonStep)*lonStep;
+        for(let lon=startLon;lon<=b.getEast();lon+=lonStep){
+            let d=''; for(let i=0;i<=30;i++){const lat=b.getSouth()+latSpan*i/30;const [x,y]=pointXY(lat,lon);d+=(i?' L ':'M ')+x+' '+y;}
+            gridSvg.appendChild(svgEl('path',{d,class:'print-grid-line print-grid-geographic'}));
+            const x=pointXY(b.getNorth(),lon)[0];
+            addGridLabel(Math.abs(lon).toFixed(3)+'° '+(lon < 0 ? 'BB' : 'BT'),x,2,'top');
+            addGridLabel(Math.abs(lon).toFixed(3)+'° '+(lon < 0 ? 'BB' : 'BT'),x,height-2,'bottom');
+        }
+        const startLat=Math.ceil(b.getSouth()/latStep)*latStep;
+        for(let lat=startLat;lat<=b.getNorth();lat+=latStep){
+            let d=''; for(let i=0;i<=30;i++){const lon=b.getWest()+lonSpan*i/30;const [x,y]=pointXY(lat,lon);d+=(i?' L ':'M ')+x+' '+y;}
+            gridSvg.appendChild(svgEl('path',{d,class:'print-grid-line print-grid-geographic'}));
+            const y=pointXY(lat,b.getWest())[1];
+            addGridLabel(Math.abs(lat).toFixed(3)+'° '+(lat<0?'LS':'LU'),2,y,'left');
+        }
+    }
+    function drawUtmGrid(width,height,b,info) {
+        if(typeof window.proj4!=='function') return;
+        const crs=utmCrs(info.zone,info.south);
+        const corners=[[b.getWest(),b.getSouth()],[b.getWest(),b.getNorth()],[b.getEast(),b.getSouth()],[b.getEast(),b.getNorth()]]
+            .map(ll=>proj4('EPSG:4326',crs,ll));
+        const xs=corners.map(p=>p[0]), ys=corners.map(p=>p[1]);
+        const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+        const step=gridInterval(Math.max(maxX-minX,maxY-minY),[100,200,500,1000,2000,5000,10000,20000]);
+        const xStart=Math.ceil(minX/step)*step, yStart=Math.ceil(minY/step)*step;
+        for(let x=xStart;x<=maxX;x+=step){
+            let d='';
+            for(let i=0;i<=40;i++){
+                const y=minY+(maxY-minY)*i/40, ll=proj4(crs,'EPSG:4326',[x,y]), [px,py]=pointXY(ll[1],ll[0]);
+                d+=(i?' L ':'M ')+px+' '+py;
+            }
+            gridSvg.appendChild(svgEl('path',{d,class:'print-grid-line print-grid-utm'}));
+            const ll=proj4(crs,'EPSG:4326',[x,(minY+maxY)/2]), p=pointXY(ll[1],ll[0]);
+            addGridLabel('E '+Math.round(x).toLocaleString('id-ID'),p[0],2,'top');
+        }
+        for(let y=yStart;y<=maxY;y+=step){
+            let d='';
+            for(let i=0;i<=40;i++){
+                const x=minX+(maxX-minX)*i/40, ll=proj4(crs,'EPSG:4326',[x,y]), [px,py]=pointXY(ll[1],ll[0]);
+                d+=(i?' L ':'M ')+px+' '+py;
+            }
+            gridSvg.appendChild(svgEl('path',{d,class:'print-grid-line print-grid-utm'}));
+            const ll=proj4(crs,'EPSG:4326',[(minX+maxX)/2,y]), p=pointXY(ll[1],ll[0]);
+            addGridLabel('N '+Math.round(y).toLocaleString('id-ID'),2,p[1],'left');
+        }
+    }
+    function createCoordinateGrid(c) {
+        coordinateGrid.innerHTML='';
+        gridSvg.replaceChildren();
+        coordinateGrid.appendChild(gridSvg);
+        if(!showCoordinates.checked && !showUtmGrid.checked) return;
+        const rect=map.getContainer().getBoundingClientRect(), width=rect.width, height=rect.height;
+        gridSvg.setAttribute('viewBox','0 0 '+width+' '+height);
+        gridSvg.setAttribute('width',width); gridSvg.setAttribute('height',height);
+        const b=map.getBounds(), info=getProjectionInfo();
+        if(showCoordinates.checked) drawGraticule(width,height,b);
+        if(showUtmGrid.checked) drawUtmGrid(width,height,b,info);
+    }
+    function updateFooterMeta() {
+        const info=getProjectionInfo();
+        footerMeta.textContent=info.crs+' • Dibuat: '+new Date().toLocaleDateString('id-ID');
+    }
     function updateLayout() {
-        const c = applyPaperLayout();
-        printTitle.textContent = (titleInput.value.trim() || 'PETA INFORMASI SPASIAL').toUpperCase();
-        printSubtitle.textContent = subtitleInput.value.trim() || 'BALAI PENGELOLAAN HUTAN LESTARI WILAYAH XI BANJARBARU';
-        printNote.textContent = noteInput.value.trim() || filterText();
-        printLegend.hidden = !showLegend.checked;
-        printScaleBox.hidden = !showScale.checked;
-        coordinateGrid.hidden = !showCoordinates.checked;
-        printNorthArrow.hidden = !showNorthArrow.checked;
-        printFilterSummary.hidden = !showFilterNote.checked;
-        document.querySelector('.print-page-info').style.display = 'none';
-        buildLegend();
-        areaSummary();
-        updateScale(c);
-        createCoordinateGrid();
+        const c=applyPaperLayout();
+        printTitle.textContent=(titleInput.value.trim()||'PETA INFORMASI SPASIAL').toUpperCase();
+        printSubtitle.textContent=subtitleInput.value.trim()||'BALAI PENGELOLAAN HUTAN LESTARI WILAYAH XI BANJARBARU';
+        printNote.textContent=noteInput.value.trim()||filterText();
+        printLegend.hidden=!showLegend.checked;
+        printScaleBox.hidden=!showScale.checked;
+        coordinateGrid.hidden=!(showCoordinates.checked||showUtmGrid.checked);
+        printNorthArrow.hidden=!showNorthArrow.checked;
+        printFilterSummary.hidden=!showFilterNote.checked;
+        document.querySelector('.print-page-info').style.display='none';
+        scaleDenominator.disabled=scaleMode.value!=='manual';
+        buildLegend(); areaSummary(); updateScale(c); updateFooterMeta();
+        createCoordinateGrid(c); validateMap(c);
     }
-
+    function populateUtmZones() {
+        if(utmZoneSelect.options.length>1) return;
+        for(let z=1;z<=60;z++){const o=document.createElement('option');o.value=String(z);o.textContent='Zona '+z;utmZoneSelect.appendChild(o);}
+    }
     function preparePrint() {
-        if (printPrepared) return;
-        printPrepared = true;
-        originalView = { center: map.getCenter(), zoom: map.getZoom() };
-        originalStyle = map.getContainer().getAttribute('style');
-
-        const c = applyPaperLayout();
+        if(printPrepared) return true;
+        originalView={center:map.getCenter(),zoom:map.getZoom()};
+        originalStyle=map.getContainer().getAttribute('style');
+        const c=applyPaperLayout();
         setPrintViewport(c);
-        const b = activeBounds();
-        map.fitBounds(b, {
-            padding: [Math.round(map.getSize().x * 0.035), Math.round(map.getSize().y * 0.035)],
-            animate: false,
-            maxZoom: 14
-        });
-
-        setTimeout(() => {
-            map.invalidateSize({ pan: false });
-            updateLayout();
-        }, 260);
-    }
-
-    function restore() {
-        if (!printPrepared) return;
-        const el = map.getContainer();
-        if (originalStyle === null) el.removeAttribute('style'); else el.setAttribute('style', originalStyle);
-        map.invalidateSize({ pan: false });
-        if (originalView) map.setView(originalView.center, originalView.zoom, { animate: false });
-        originalView = null;
-        originalStyle = null;
-        printPrepared = false;
-    }
-
-    function openModal() {
+        map.fitBounds(activeBounds(),{padding:[Math.round(map.getSize().x*.035),Math.round(map.getSize().y*.035)],animate:false,maxZoom:16});
+        if(scaleMode.value==='manual') fitAtManualScale(c);
+        map.invalidateSize({pan:false});
         updateLayout();
-        modal.hidden = false;
-        titleInput.focus();
+        const validation=validateMap(c);
+        if(!validation.valid){restore();window.alert('Peta belum dapat dicetak:\n• '+validation.messages.join('\n• '));return false;}
+        printPrepared=true;
+        return true;
     }
-
-    function closeModal() { modal.hidden = true; }
-
-    function printMap() {
+    function restore() {
+        const el=map.getContainer();
+        if(originalStyle===null) el.removeAttribute('style'); else if(originalStyle!==null) el.setAttribute('style',originalStyle);
+        map.invalidateSize({pan:false});
+        if(originalView) map.setView(originalView.center,originalView.zoom,{animate:false});
+        originalView=null; originalStyle=null; printPrepared=false;
+    }
+    function openModal(){populateUtmZones();updateLayout();modal.hidden=false;titleInput.focus();}
+    function closeModal(){modal.hidden=true;}
+    function printMap(){
         closeModal();
-        preparePrint();
-        setTimeout(() => window.print(), 900);
+        if(!preparePrint()) return;
+        setTimeout(()=>window.print(),650);
     }
 
-    window.openPrintMapModal = openModal;
-    window.closePrintMapModal = closeModal;
-    window.printMapPdf = printMap;
-
-    document.getElementById('btnOpenPrintMap').addEventListener('click', openModal);
-    document.getElementById('btnClosePrintMap').addEventListener('click', closeModal);
-    document.getElementById('btnCancelPrintMap').addEventListener('click', closeModal);
-    document.getElementById('btnPrintMap').addEventListener('click', printMap);
-    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-
-    [titleInput, subtitleInput, noteInput, paperSize, orientation, showLegend, showScale, showCoordinates, showNorthArrow, showFilterNote]
-        .forEach(el => el.addEventListener('change', updateLayout));
-
-    window.addEventListener('beforeprint', () => { if (!printPrepared) preparePrint(); });
-    window.addEventListener('afterprint', () => setTimeout(restore, 250));
+    window.openPrintMapModal=openModal;
+    window.closePrintMapModal=closeModal;
+    window.printMapPdf=printMap;
+    $id('btnOpenPrintMap').addEventListener('click',openModal);
+    $id('btnClosePrintMap').addEventListener('click',closeModal);
+    $id('btnCancelPrintMap').addEventListener('click',closeModal);
+    $id('btnPrintMap').addEventListener('click',printMap);
+    modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
+    [titleInput,subtitleInput,noteInput,paperSize,orientation,scaleMode,scaleDenominator,utmZoneSelect,
+        showLegend,showScale,showCoordinates,showUtmGrid,showNorthArrow,showFilterNote]
+        .forEach(el=>el.addEventListener('change',updateLayout));
+    scaleMode.addEventListener('change',()=>{scaleDenominator.disabled=scaleMode.value!=='manual';updateLayout();});
+    window.addEventListener('beforeprint',()=>{if(!printPrepared)preparePrint();});
+    window.addEventListener('afterprint',()=>setTimeout(restore,250));
 })();
