@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id), root=$('mapLayoutStudio'), page=$('mlsPage'), frame=$('mlsMapFrame'), objects=$('mlsObjects');
 if(!root||!page||!frame||!objects||typeof map==='undefined'||!map||!window.L)return;
 const KEY='bphl11.map-layout-studio.v1', paper={A3:[420,297],A4:[297,210]};
-let model=null,selected=null,history=[],future=[],opened=false,placeholder=null,oldParent=null,oldNext=null,oldStyle='',oldClass='',drag=null;
+let model=null,selected=null,history=[],future=[],opened=false,placeholder=null,oldParent=null,oldNext=null,oldStyle='',oldClass='',drag=null,gridSvg=null;
 const uid=()=> 'obj-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
 const copy=x=>JSON.parse(JSON.stringify(x));
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -20,6 +20,28 @@ const defaults=()=>({paper:'A3',orientation:'landscape',frame:{x:4,y:16,w:92,h:7
 {id:uid(),type:'inset',name:'Peta indeks',text:'INDONESIA · KALIMANTAN SELATAN',x:4,y:72,w:18,h:16,fontSize:8,align:'center'}
 ]});
 function say(t){$('mlsStatus').textContent=t}
+function niceStep(span,kind){const raw=span/(kind==='utm'?7:6),p=10**Math.floor(Math.log10(raw)),n=raw/p;return (n>=5?5:n>=2?2:1)*p}
+function drawGrid(){
+ if(!gridSvg)return;gridSvg.replaceChildren();const mode=$('mlsGridMode').value,zone=Number($('mlsGridZone').value)||50;if(mode==='none')return;
+ const w=frame.clientWidth,h=frame.clientHeight;if(!w||!h)return;
+ gridSvg.setAttribute('viewBox','0 0 '+w+' '+h);const b=map.getBounds(),lon0=b.getWest(),lon1=b.getEast(),lat0=b.getSouth(),lat1=b.getNorth();
+ const x=lon=>((lon-lon0)/(lon1-lon0))*w,y=lat=>((lat1-lat)/(lat1-lat0))*h;
+ const path=d=>{let p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);gridSvg.appendChild(p)};
+ const label=(txt,xx,yy,anchor)=>{let t=document.createElementNS('http://www.w3.org/2000/svg','text');t.textContent=txt;t.setAttribute('x',xx);t.setAttribute('y',yy);t.setAttribute('text-anchor',anchor||'middle');gridSvg.appendChild(t)};
+ if(mode==='geo'||mode==='both'){
+  const sx=niceStep(lon1-lon0,'geo'),sy=niceStep(lat1-lat0,'geo');
+  for(let lon=Math.ceil(lon0/sx)*sx;lon<=lon1;lon+=sx){path('M '+x(lon)+' 0 L '+x(lon)+' '+h);label(Math.abs(lon).toFixed(2)+'° '+(lon<0?'BB':'BT'),x(lon),12)}
+  for(let lat=Math.ceil(lat0/sy)*sy;lat<=lat1;lat+=sy){path('M 0 '+y(lat)+' L '+w+' '+y(lat));label(Math.abs(lat).toFixed(2)+'° '+(lat<0?'LS':'LU'),w-4,y(lat)-3,'end')}
+ }
+ if((mode==='utm'||mode==='both')&&typeof window.proj4==='function'){
+  const crs='+proj=utm +zone='+zone+' +south +datum=WGS84 +units=m +no_defs';
+  const pts=[[lon0,lat0],[lon0,lat1],[lon1,lat0],[lon1,lat1]].map(ll=>proj4('EPSG:4326',crs,ll));
+  const minE=Math.min(...pts.map(p=>p[0])),maxE=Math.max(...pts.map(p=>p[0])),minN=Math.min(...pts.map(p=>p[1])),maxN=Math.max(...pts.map(p=>p[1]));
+  const step=niceStep(Math.max(maxE-minE,maxN-minN),'utm');
+  for(let e=Math.ceil(minE/step)*step;e<=maxE;e+=step){let d='';for(let i=0;i<=40;i++){let n=minN+(maxN-minN)*i/40,ll=proj4(crs,'EPSG:4326',[e,n]),xx=x(ll[0]),yy=y(ll[1]);d+=(i?' L ':'M ')+xx+' '+yy}path(d);let ll=proj4(crs,'EPSG:4326',[e,(minN+maxN)/2]);label('E '+Math.round(e).toLocaleString('id-ID'),x(ll[0]),h-4)}
+  for(let n=Math.ceil(minN/step)*step;n<=maxN;n+=step){let d='';for(let i=0;i<=40;i++){let e=minE+(maxE-minE)*i/40,ll=proj4(crs,'EPSG:4326',[e,n]),xx=x(ll[0]),yy=y(ll[1]);d+=(i?' L ':'M ')+xx+' '+yy}path(d);let ll=proj4(crs,'EPSG:4326',[(minE+maxE)/2,n]);label('N '+Math.round(n).toLocaleString('id-ID'),5,y(ll[1])-3,'start')}
+ }else if((mode==='utm'||mode==='both')&&typeof window.proj4!=='function'){say('Library proj4 tidak tersedia; grid UTM tidak dapat digambar')}
+}
 function snap(){history.push(copy(model));if(history.length>40)history.shift();future=[];buttons()}
 function buttons(){$('mlsUndo').disabled=!history.length;$('mlsRedo').disabled=!future.length}
 function dims(){const [w,h]=size();return [w,h]}
@@ -48,7 +70,7 @@ function render(){
  $('mlsPageInfo').textContent=model.paper+' '+model.orientation+' · '+pw+' × '+ph+' mm';
  pct(frame,model.frame);objects.innerHTML='';
  model.items.forEach((o,i)=>{const el=document.createElement('div');el.className='mls-object'+(selected===o.id?' selected':'');el.dataset.id=o.id;el.hidden=o.visible===false;pct(el,o);el.style.zIndex=String(10+i);el.style.fontSize=(o.fontSize||10)+'px';el.style.fontWeight=o.bold?'800':'400';el.style.textAlign=o.align||'left';el.innerHTML='<span class="mls-object-header">'+esc(o.name||o.type)+'</span>'+markup(o)+'<span class="mls-resize"></span>';el.addEventListener('pointerdown',beginDrag);el.addEventListener('click',e=>{e.stopPropagation();select(o.id)});objects.appendChild(el)});
- renderLayers();renderInspector();buttons();
+ renderLayers();renderInspector();buttons();drawGrid();
 }
 function renderLayers(){
  const ul=$('mlsLayers');ul.innerHTML='';const mapli=document.createElement('li');mapli.className=selected==='__map__'?'active':'';mapli.textContent='▦ Peta utama';mapli.onclick=()=>select('__map__');ul.appendChild(mapli);
@@ -81,9 +103,9 @@ function add(type,extra={}){
 function setPaper(p,o){model.paper=p;model.orientation=o;render()}
 function template(name){snap();let base=defaults();if(name==='thematic'){base.items.find(x=>x.type==='title').text='PETA TEMATIK KEHUTANAN';base.items.find(x=>x.type==='subtitle').text='BALAI PENGELOLAAN HUTAN LESTARI WILAYAH XI BANJARBARU'}if(name==='minimal')base.items=base.items.filter(x=>['title','subtitle','north','scale','metadata'].includes(x.type));model.items=base.items;model.frame=base.frame;selected=null;render()}
 function open(){
- if(opened)return;opened=true;root.hidden=false;document.body.classList.add('mls-open');oldParent=$('map').parentNode;oldNext=$('map').nextSibling;oldStyle=$('map').getAttribute('style')||'';oldClass=$('map').className;placeholder=document.createComment('Map_Interaktif map return point');oldParent.insertBefore(placeholder,$('map'));frame.appendChild($('map'));$('map').classList.add('mls-live-map');$('map').style.cssText='position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:1';map.invalidateSize({pan:false});setTimeout(()=>map.invalidateSize({pan:false}),100);if(!model)model=load();render();say('Peta aktif terhubung · layout dapat diedit');
+ if(opened)return;opened=true;root.hidden=false;document.body.classList.add('mls-open');oldParent=$('map').parentNode;oldNext=$('map').nextSibling;oldStyle=$('map').getAttribute('style')||'';oldClass=$('map').className;placeholder=document.createComment('Map_Interaktif map return point');oldParent.insertBefore(placeholder,$('map'));frame.appendChild($('map'));gridSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');gridSvg.setAttribute('class','mls-grid-overlay');gridSvg.setAttribute('aria-label','Grid koordinat peta');frame.appendChild(gridSvg);$('map').classList.add('mls-live-map');$('map').style.cssText='position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:1';map.invalidateSize({pan:false});setTimeout(()=>map.invalidateSize({pan:false}),100);if(!model)model=load();render();say('Peta aktif terhubung · layout dapat diedit');
 }
-function close(){if(!opened)return;root.hidden=true;document.body.classList.remove('mls-open');$('map').className=oldClass;if(oldStyle)$('map').setAttribute('style',oldStyle);else $('map').removeAttribute('style');if(placeholder&&placeholder.parentNode){placeholder.parentNode.insertBefore($('map'),placeholder);placeholder.remove()}else if(oldParent)oldParent.insertBefore($('map'),oldNext);map.invalidateSize({pan:false});setTimeout(()=>map.invalidateSize({pan:false}),100);opened=false}
+function close(){if(!opened)return;root.hidden=true;document.body.classList.remove('mls-open');$('map').className=oldClass;if(oldStyle)$('map').setAttribute('style',oldStyle);else $('map').removeAttribute('style');if(placeholder&&placeholder.parentNode){placeholder.parentNode.insertBefore($('map'),placeholder);placeholder.remove()}else if(oldParent)oldParent.insertBefore($('map'),oldNext);if(gridSvg){gridSvg.remove();gridSvg=null}map.invalidateSize({pan:false});setTimeout(()=>map.invalidateSize({pan:false}),100);opened=false}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(model));say('Layout tersimpan di browser ini')}catch(e){say('Gagal menyimpan: '+e.message)}}
 function load(){try{let s=JSON.parse(localStorage.getItem(KEY)||'null');return s&&Array.isArray(s.items)?s:defaults()}catch(e){return defaults()}}
 function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
@@ -97,10 +119,10 @@ function bind(){
  $('mlsPaper').onchange=e=>setPaper(e.target.value,model.orientation);$('mlsOrientation').onchange=e=>setPaper(model.paper,e.target.value);
  $('mlsPaperSide').onchange=e=>setPaper(e.target.value,model.orientation);$('mlsOrientationSide').onchange=e=>setPaper(model.paper,e.target.value);
  $('mlsApplyTemplate').onclick=()=>template($('mlsTemplate').value);$('mlsSave').onclick=save;$('mlsLoad').onclick=()=>{model=load();selected=null;render();say('Layout dimuat')};$('mlsExportJson').onclick=exportJSON;$('mlsExportPdf').onclick=doPrint;
- $('mlsUndo').onclick=()=>{if(!history.length)return;future.push(copy(model));model=history.pop();render()};$('mlsRedo').onclick=()=>{if(!future.length)return;history.push(copy(model));model=future.pop();render()};
+ $('mlsGridMode').onchange=drawGrid;$('mlsGridZone').onchange=drawGrid;$('mlsImportJson').onclick=()=>$('mlsJsonFile').click();$('mlsJsonFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const v=JSON.parse(rd.result);if(!Array.isArray(v.items)||!v.frame||!paper[v.paper])throw new Error('Struktur layout tidak valid');snap();model=v;selected=null;render();say('Layout JSON berhasil diimpor')}catch(err){say('JSON tidak valid: '+err.message)}};rd.readAsText(f);e.target.value=''};$('mlsUndo').onclick=()=>{if(!history.length)return;future.push(copy(model));model=history.pop();render()};$('mlsRedo').onclick=()=>{if(!future.length)return;history.push(copy(model));model=future.pop();render()};
  page.addEventListener('click',e=>{if(e.target===page||e.target===objects)select(null)});
  document.addEventListener('keydown',e=>{if(!opened)return;if(e.key==='Escape')close();if((e.key==='Delete'||e.key==='Backspace')&&selected&&selected!=='__map__'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){$('mlsDelete')?.click()}});
- window.addEventListener('afterprint',()=>document.body.classList.remove('mls-printing'));
+ window.addEventListener('afterprint',()=>document.body.classList.remove('mls-printing'));map.on('moveend zoomend resize',()=>{if(opened)drawGrid()});
 }
 bind();
 })();
