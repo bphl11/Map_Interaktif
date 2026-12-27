@@ -46,12 +46,12 @@ function snap(){history.push(copy(model));if(history.length>40)history.shift();f
 function buttons(){$('mlsUndo').disabled=!history.length;$('mlsRedo').disabled=!future.length}
 function dims(){const [w,h]=size();return [w,h]}
 function pct(el,o){el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.width=o.w+'%';el.style.height=o.h+'%'}
-function fmt(m){return m>=1000?(m/1000).toLocaleString('id-ID',{maximumFractionDigits:1})+' km':m.toLocaleString('id-ID')+' m'}
+function niceDistance(m){const p=10**Math.floor(Math.log10(Math.max(1,m))),n=m/p;return (n>=5?5:n>=2?2:1)*p}\nfunction fmt(m){return m>=1000?(m/1000).toLocaleString('id-ID',{maximumFractionDigits:1})+' km':m.toLocaleString('id-ID')+' m'}
 function scaleMarkup(){
- let distance=50000,bar=65;
- try{const b=map.getBounds(),lat=b.getCenter().lat;let total=0,prev=L.latLng(lat,b.getWest());for(let i=1;i<=64;i++){let p=L.latLng(lat,b.getWest()+(b.getEast()-b.getWest())*i/64);total+=prev.distanceTo(p);prev=p}const target=total*.18,pow=10**Math.floor(Math.log10(target)),n=target/pow;distance=(n>=5?5:n>=2?2:1)*pow;bar=Math.max(25,Math.min(90,distance/total*100/.92))}
+ let distance=50000,barMm=34,denom=0;
+ try{const b=map.getBounds(),lat=b.getCenter().lat;let total=0,prev=L.latLng(lat,b.getWest());for(let i=1;i<=64;i++){let p=L.latLng(lat,b.getWest()+(b.getEast()-b.getWest())*i/64);total+=prev.distanceTo(p);prev=p}const mapWidthMm=dims()[0]*model.frame.w/100;distance=niceDistance(total*34/mapWidthMm);barMm=distance/total*mapWidthMm;denom=Math.round(total/(mapWidthMm/1000))}
  catch(e){}
- return '<b>SKALA</b><div class="mls-scale-line" style="width:'+bar+'%;margin-left:auto;margin-right:auto"></div><div>0 — '+fmt(distance/2)+' — '+fmt(distance)+'</div>';
+ return '<b>SKALA</b><div style="font-weight:700;margin:2px 0">1 : '+(denom?denom.toLocaleString('id-ID'):'—')+'</div><div class="mls-scale-line" style="width:'+barMm+'mm;margin-left:auto;margin-right:auto"></div><div>0 — '+fmt(distance/2)+' — '+fmt(distance)+'</div><small>Cetak 100% / ukuran aktual</small>';
 }
 function legendMarkup(o){return '<div class="mls-legend-title">LEGENDA</div>'+String(o.text||'').split('\n').filter(Boolean).map(s=>{let p=s.split('|');return '<div class="mls-legend-item"><i class="mls-swatch" style="background:'+escA(p[1]||'#aaa')+'"></i>'+esc(p[0])+'</div>'}).join('')}
 function insetMarkup(o){return '<b>PETA INDEKS</b><svg viewBox="0 0 220 100"><rect width="220" height="100" fill="#f4f8f4"/><g fill="#b9cfb5" stroke="#60785e" stroke-width="1"><path d="M8 24l18-9 12 9-6 24-15 12-10-15z"/><path d="M49 62l40-4 34 8-25 9-39-4z"/><path d="M79 22l30-12 24 12-8 29-28 4-19-18z"/><path d="M137 49l20-11 15 12-12 17-19-6z"/><path d="M175 37l30-8 10 20-24 16-18-12z"/></g><circle cx="115" cy="48" r="4" fill="#c22"/><text x="120" y="45" font-size="8" fill="#922">Kalsel</text></svg><small>'+esc(o.text)+'</small>'}
@@ -69,7 +69,7 @@ function render(){
  const [pw,ph]=dims();page.style.aspectRatio=pw+'/'+ph;page.classList.toggle('a4',model.paper==='A4');page.classList.toggle('portrait',model.orientation==='portrait');
  $('mlsPageInfo').textContent=model.paper+' '+model.orientation+' · '+pw+' × '+ph+' mm';
  pct(frame,model.frame);objects.innerHTML='';
- model.items.forEach((o,i)=>{const el=document.createElement('div');el.className='mls-object'+(selected===o.id?' selected':'');el.dataset.id=o.id;el.hidden=o.visible===false;pct(el,o);el.style.zIndex=String(10+i);el.style.fontSize=(o.fontSize||10)+'px';el.style.fontWeight=o.bold?'800':'400';el.style.textAlign=o.align||'left';el.innerHTML='<span class="mls-object-header">'+esc(o.name||o.type)+'</span>'+markup(o)+'<span class="mls-resize"></span>';el.addEventListener('pointerdown',beginDrag);el.addEventListener('click',e=>{e.stopPropagation();select(o.id)});objects.appendChild(el)});
+ model.items.forEach((o,i)=>{const el=document.createElement('div');el.className='mls-object'+(selected===o.id?' selected':'');el.dataset.id=o.id;el.hidden=o.visible===false;pct(el,o);el.style.zIndex=String(10+i);el.style.fontSize=(o.fontSize||10)+'px';el.style.fontWeight=o.bold?'800':'400';el.style.textAlign=o.align||'left';el.style.color=o.color||'#17231a';el.style.background=o.background||'transparent';el.style.border=o.border?'1px solid '+(o.borderColor||'#647568'):'none';el.innerHTML='<span class="mls-object-header">'+esc(o.name||o.type)+'</span>'+markup(o)+'<span class="mls-resize"></span>';el.addEventListener('pointerdown',beginDrag);el.addEventListener('click',e=>{e.stopPropagation();select(o.id)});objects.appendChild(el)});
  renderLayers();renderInspector();buttons();drawGrid();
 }
 function renderLayers(){
@@ -85,7 +85,7 @@ function renderInspector(){
  if(selected!=='__map__'){
  s+=field('Nama objek','name',o.name,'text');
  if(o.type!=='image')s+='<label class="mls-field">Isi / teks<textarea data-prop="text">'+esc(o.text||'')+'</textarea></label>';
- s+='<div class="mls-field-row">'+field('Ukuran font (px)','fontSize',o.fontSize||10)+'<label class="mls-field">Perataan<select data-prop="align"><option value="left" '+(o.align==='left'?'selected':'')+'>Kiri</option><option value="center" '+(o.align==='center'?'selected':'')+'>Tengah</option><option value="right" '+(o.align==='right'?'selected':'')+'>Kanan</option></select></label></div><label class="mls-field"><span><input type="checkbox" data-prop="bold" '+(o.bold?'checked':'')+'> Tebal</span></label><button class="mls-btn" id="mlsDelete">Hapus objek</button>';
+ s+='<div class="mls-field-row">'+field('Ukuran font (px)','fontSize',o.fontSize||10)+'<label class="mls-field">Perataan<select data-prop="align"><option value="left" '+(o.align==='left'?'selected':'')+'>Kiri</option><option value="center" '+(o.align==='center'?'selected':'')+'>Tengah</option><option value="right" '+(o.align==='right'?'selected':'')+'>Kanan</option></select></label></div><div class="mls-field-row"><label class="mls-field">Warna teks<input data-prop="color" type="color" value="'+escA(o.color||'#17231a')+'"></label><label class="mls-field">Warna latar<input data-prop="background" type="color" value="'+escA(o.background&&o.background!=='transparent'?o.background:'#ffffff')+'"></label></div><label class="mls-field"><span><input type="checkbox" data-prop="border" '+(o.border?'checked':'')+'> Garis tepi</span></label><label class="mls-field"><span><input type="checkbox" data-prop="bold" '+(o.bold?'checked':'')+'> Tebal</span></label><button class="mls-btn" id="mlsDelete">Hapus objek</button>';
  }else s+='<p class="mls-muted">Extent peta mengikuti peta aktif. Gunakan zoom/pan peta sebelum menata elemen.</p>';
  box.innerHTML=s;
  box.querySelectorAll('[data-prop]').forEach(inp=>inp.addEventListener('change',()=>{snap();let k=inp.dataset.prop,v=inp.type==='checkbox'?inp.checked:inp.value;if(['x','y','w','h'].includes(k)){v=parseFloat(v)||0;v=v/(k==='x'||k==='w'?w:h)*100}if(k==='fontSize')v=parseFloat(v)||10;o[k]=v;render()}));
@@ -122,7 +122,7 @@ function bind(){
  $('mlsGridMode').onchange=drawGrid;$('mlsGridZone').onchange=drawGrid;$('mlsImportJson').onclick=()=>$('mlsJsonFile').click();$('mlsJsonFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const v=JSON.parse(rd.result);if(!Array.isArray(v.items)||!v.frame||!paper[v.paper])throw new Error('Struktur layout tidak valid');snap();model=v;selected=null;render();say('Layout JSON berhasil diimpor')}catch(err){say('JSON tidak valid: '+err.message)}};rd.readAsText(f);e.target.value=''};$('mlsUndo').onclick=()=>{if(!history.length)return;future.push(copy(model));model=history.pop();render()};$('mlsRedo').onclick=()=>{if(!future.length)return;history.push(copy(model));model=future.pop();render()};
  page.addEventListener('click',e=>{if(e.target===page||e.target===objects)select(null)});
  document.addEventListener('keydown',e=>{if(!opened)return;if(e.key==='Escape')close();if((e.key==='Delete'||e.key==='Backspace')&&selected&&selected!=='__map__'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){$('mlsDelete')?.click()}});
- window.addEventListener('afterprint',()=>document.body.classList.remove('mls-printing'));map.on('moveend zoomend resize',()=>{if(opened)drawGrid()});
+ window.addEventListener('afterprint',()=>document.body.classList.remove('mls-printing'));map.on('moveend zoomend resize',()=>{if(opened){renderObjects();drawGrid()}});
 }
 bind();
 })();
