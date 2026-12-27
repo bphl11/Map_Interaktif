@@ -55,8 +55,8 @@
 .print-grid-label{position:absolute;z-index:4;white-space:nowrap;background:rgba(255,255,255,.92);border:.2mm solid #777;padding:.5mm .8mm;font:6pt Arial,sans-serif;color:#111;line-height:1;transform:translate(-50%,-50%)}
 .print-grid-label.left{transform:translateY(-50%);left:1mm!important}
 .print-grid-label.top{transform:translate(-50%,0)}
-.print-grid-label.bottom{transform:translate(-50%,-100%)}
-# 【printFooterMeta】{font-size:6.5pt}
+.print-grid-label.bottom{transform:translate(-50%,-100%)}\n.print-grid-label.right{transform:translate(-100%,-50%);left:auto!important;}
+#printFooterMeta{font-size:6.5pt}
 @media print{
  .print-coordinate-grid{overflow:visible!important}
  .print-grid-label{font-size:5.8pt!important;padding:.35mm .55mm!important}
