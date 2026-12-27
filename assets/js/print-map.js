@@ -16,6 +16,7 @@
     const paperSize = $id('printPaperSize');
     const orientation = $id('printOrientation');
     const scaleMode = $id('printScaleMode');
+    const extentMode = $id('printExtentMode');
     const scaleDenominator = $id('printScaleDenominator');
     const scaleValidation = $id('printScaleValidation');
     const utmZoneSelect = $id('printUtmZone');
@@ -110,6 +111,10 @@
             try { const x = layer.getBounds(); if (x && x.isValid()) b = b ? b.extend(x) : L.latLngBounds(x); } catch (_) {}
         });
         return b && b.isValid() ? b : map.getBounds();
+    }
+    function printTargetBounds() {
+        // Simpan extent layar sebelum ukuran viewport peta diubah untuk layout cetak.
+        return extentMode.value === 'layers' ? activeBounds() : L.latLngBounds(map.getBounds());
     }
     function setPrintViewport(c) {
         const pxPerMm = 96 / 25.4, el = map.getContainer();
@@ -241,8 +246,14 @@
         return el;
     }
     function gridInterval(span, candidates) {
-        const target = span / 5;
+        const target = span / 4;
         return candidates.reduce((a,b) => Math.abs(b-target) < Math.abs(a-target) ? b : a, candidates[0]);
+    }
+    function adaptiveStep(span, kind) {
+        const target = span / 4;
+        const base = kind === 'utm' ? [100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000] :
+            [0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20];
+        return gridInterval(span, base);
     }
     function pointXY(lat, lon) {
         const p = map.latLngToContainerPoint([lat,lon]);
@@ -257,8 +268,8 @@
     }
     function drawGraticule(width, height, b) {
         const lonSpan = b.getEast()-b.getWest(), latSpan = b.getNorth()-b.getSouth();
-        const lonStep = gridInterval(lonSpan, [0.01,0.02,0.05,0.1,0.2,0.5,1,2,5]);
-        const latStep = gridInterval(latSpan, [0.01,0.02,0.05,0.1,0.2,0.5,1,2,5]);
+        const lonStep = adaptiveStep(lonSpan, 'geo');
+        const latStep = adaptiveStep(latSpan, 'geo');
         const startLon = Math.ceil(b.getWest()/lonStep)*lonStep;
         for(let lon=startLon;lon<=b.getEast();lon+=lonStep){
             let d=''; for(let i=0;i<=30;i++){const lat=b.getSouth()+latSpan*i/30;const [x,y]=pointXY(lat,lon);d+=(i?' L ':'M ')+x+' '+y;}
@@ -281,7 +292,7 @@
             .map(ll=>proj4('EPSG:4326',crs,ll));
         const xs=corners.map(p=>p[0]), ys=corners.map(p=>p[1]);
         const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
-        const step=gridInterval(Math.max(maxX-minX,maxY-minY),[100,200,500,1000,2000,5000,10000,20000]);
+        const step=adaptiveStep(Math.max(maxX-minX,maxY-minY),'utm');
         const xStart=Math.ceil(minX/step)*step, yStart=Math.ceil(minY/step)*step;
         for(let x=xStart;x<=maxX;x+=step){
             let d='';
@@ -318,7 +329,9 @@
     }
     function updateFooterMeta() {
         const info=getProjectionInfo();
-        footerMeta.textContent=info.crs+' • Dibuat: '+new Date().toLocaleDateString('id-ID');
+        const b=map.getBounds(), crosses=utmZone(b.getWest())!==utmZone(b.getEast());
+        const crs=showUtmGrid.checked ? (crosses ? 'WGS 84 • UTM lintas zona (perlu perhatian)' : info.crs) : 'WGS 84 • Koordinat geografis';
+        footerMeta.textContent=crs+' • Dibuat: '+new Date().toLocaleDateString('id-ID');
     }
     function updateLayout() {
         const c=applyPaperLayout();
@@ -343,9 +356,11 @@
         if(printPrepared) return true;
         originalView={center:map.getCenter(),zoom:map.getZoom()};
         originalStyle=map.getContainer().getAttribute('style');
+        const targetBounds=printTargetBounds();
         const c=applyPaperLayout();
         setPrintViewport(c);
-        map.fitBounds(activeBounds(),{padding:[Math.round(map.getSize().x*.035),Math.round(map.getSize().y*.035)],animate:false,maxZoom:16});
+        // Kedua mode memakai fit-to-page terhadap extent terpilih agar framing sesuai bidang cetak.
+        map.fitBounds(targetBounds,{padding:[Math.round(map.getSize().x*.035),Math.round(map.getSize().y*.035)],animate:false,maxZoom:16});
         if(scaleMode.value==='manual') fitAtManualScale(c);
         map.invalidateSize({pan:false});
         updateLayout();
@@ -377,7 +392,7 @@
     $id('btnCancelPrintMap').addEventListener('click',closeModal);
     $id('btnPrintMap').addEventListener('click',printMap);
     modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
-    [titleInput,subtitleInput,noteInput,paperSize,orientation,scaleMode,scaleDenominator,utmZoneSelect,
+    [titleInput,subtitleInput,noteInput,paperSize,orientation,extentMode,scaleMode,scaleDenominator,utmZoneSelect,
         showLegend,showScale,showCoordinates,showUtmGrid,showNorthArrow,showFilterNote]
         .forEach(el=>el.addEventListener('change',updateLayout));
     scaleMode.addEventListener('change',()=>{scaleDenominator.disabled=scaleMode.value!=='manual';updateLayout();});
