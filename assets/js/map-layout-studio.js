@@ -113,7 +113,57 @@ function scaleMarkup(o){
  else if(mode==='rounded'&&denom)denom=Math.round(roundScaleDenominator(denom));
  return '<b>SKALA</b><div style="font-weight:700;margin:2px 0">1 : '+(denom?denom.toLocaleString('id-ID'):'—')+'</div><div class="mls-scale-line" style="width:'+barMm+'mm;margin-left:auto;margin-right:auto"></div><div>0 — '+fmt(distance/2)+' — '+fmt(distance)+'</div><small>Cetak 100% / ukuran aktual</small>';
 }
-function legendMarkup(o){return '<div class="mls-legend-title">LEGENDA</div>'+String(o.text||'').split('\n').filter(Boolean).map(s=>{let p=s.split('|');return '<div class="mls-legend-item"><i class="mls-swatch" style="background:'+escA(p[1]||'#aaa')+'"></i>'+esc(p[0])+'</div>'}).join('')}
+const legendSources=[
+ {id:'kabupatenLayer',label:'Batas Kabupaten',kind:'line'},
+ {id:'kawasanLayer',label:'Kawasan Hutan (HL/HPT/HP/HPK/HK)',kind:'polygon'},
+ {id:'pbphLayer',label:'PBPH',kind:'line'},
+ {id:'industriLayer',label:'Industri 6000 UP',kind:'point'},
+ {id:'uploadLayer',label:'SHP yang diunggah',kind:'polygon'},
+ {id:'hotspotSipongiLayer',label:'Hotspot SiPongi',kind:'point'}
+];
+function getLegendLayer(id){try{return window[id]||null}catch(e){return null}}
+function collectLegendFeatures(layer,out=[]){
+ if(!layer||typeof layer.eachLayer!=='function')return out;
+ layer.eachLayer(child=>{
+  if(child&&child.feature)out.push(child);
+  else if(child&&typeof child.eachLayer==='function')collectLegendFeatures(child,out);
+ });
+ return out;
+}
+function layerStyleForLegend(source,feature,child){
+ try{
+  if(source.id==='kawasanLayer'&&typeof window.styleKawasan==='function')return window.styleKawasan(feature)||{};
+  if(source.id==='pbphLayer'&&typeof window.stylePBPH==='function')return window.stylePBPH(feature)||{};
+  const parent=getLegendLayer(source.id),fn=parent&&parent.options&&parent.options.style;
+  if(typeof fn==='function')return fn(feature)||{};
+  return (child&&child.options)|| (parent&&parent.options)||{};
+ }catch(e){return (child&&child.options)||{}}
+}
+function legendEntriesForSource(id){
+ const source=legendSources.find(x=>x.id===id),layer=getLegendLayer(id);if(!source||!layer)return [];
+ const children=collectLegendFeatures(layer),entries=[];
+ if(id==='kawasanLayer'){
+  const seen=new Set();
+  children.forEach(child=>{const f=child.feature||{},p=f.properties||{},name=String(p.F2025||'').trim();if(!name||seen.has(name))return;seen.add(name);const st=layerStyleForLegend(source,f,child);entries.push({label:name,color:st.fillColor||st.color||'#aaa',kind:'polygon'})});
+  return entries;
+ }
+ if(id==='kabupatenLayer')return [{label:'Batas Kabupaten',color:(layer.options&&layer.options.style&&layer.options.style.color)||'#005eff',kind:'line'}];
+ if(id==='pbphLayer')return [{label:'Batas PBPH',color:'#ff6600',kind:'line'}];
+ if(id==='industriLayer')return [{label:'Industri 6000 UP',color:'#cc0000',kind:'point'}];
+ if(id==='hotspotSipongiLayer')return [{label:'Hotspot SiPongi',color:'#d93636',kind:'point'}];
+ if(id==='uploadLayer'){
+  if(!children.length)return [{label:'SHP yang diunggah',color:'#00bfa5',kind:'polygon'}];
+  const seen=new Set();
+  children.forEach(child=>{const f=child.feature||{},p=f.properties||{},name=String(p.F2025||p.KATEGORI||p.JENIS||p.STATUS||'Data SHP').trim();if(seen.has(name))return;seen.add(name);const st=layerStyleForLegend(source,f,child);entries.push({label:name,color:st.fillColor||st.color||'#00bfa5',kind:source.kind})});
+  return entries;
+ }
+ return [{label:source.label,color:'#777',kind:source.kind}];
+}
+function legendEntriesFromSources(ids){const seen=new Set(),out=[];(ids||[]).forEach(id=>legendEntriesForSource(id).forEach(e=>{const key=e.label+'|'+e.color+'|'+e.kind;if(!seen.has(key)){seen.add(key);out.push(e)}}));return out}
+function legendMarkup(o){
+ const entries=Array.isArray(o.legendEntries)&&o.legendEntries.length?o.legendEntries:String(o.text||'').split('\n').filter(Boolean).map(line=>{const p=line.split('|');return {label:p[0],color:p[1]||'#aaa',kind:'polygon'}});
+ return '<div class="mls-legend-title">LEGENDA</div>'+entries.map(e=>'<div class="mls-legend-item"><i class="mls-swatch mls-swatch--'+escA(e.kind||'polygon')+'" style="--mls-swatch-color:'+escA(e.color||'#aaa')+'"></i><span>'+esc(e.label)+'</span></div>').join('')+(entries.length?'':'<div class="mls-legend-empty">Pilih layer sumber untuk membuat legenda.</div>');
+}
 function insetMarkup(o){return '<div class="mls-inset-heading">'+esc(String(o.text||'DIAGRAM LOKASI').replace(/\n/g,' '))+'</div><div class="mls-inset-map" id="mlsInset_'+escA(o.id)+'"></div><small class="mls-inset-caption">'+(o.insetContent==='main'?'Cakupan peta utama':o.insetContent==='kalsel'?'Kalimantan Selatan':'Indonesia')+'</small>'}
 function initInsetMap(o){
  const id='mlsInset_'+o.id,el=$(id);if(!el||!window.L)return;
@@ -139,7 +189,7 @@ function markup(o){
  if(o.type==='subtitle')return '<div class="mls-object-subtitle">'+esc(o.text)+'</div>';
  if(o.type==='legend')return '<div class="mls-object-legend">'+legendMarkup(o)+'</div>';
  if(o.type==='scale')return '<div class="mls-object-scale">'+scaleMarkup(o)+'</div>';
- if(o.type==='north')return '<div class="mls-object-north">▲<small>'+esc(o.text||'N')+'</small></div>';
+ if(o.type==='north')return '<div class="mls-object-north"><svg viewBox="0 0 100 120" role="img" aria-label="Kompas arah utara"><text x="50" y="13" text-anchor="middle" class="mls-compass-label">'+esc(o.text||'U')+'</text><circle cx="50" cy="67" r="38" class="mls-compass-ring"/><path d="M50 25 L62 66 L50 58 L38 66 Z" class="mls-compass-north"/><path d="M50 109 L62 68 L50 76 L38 68 Z" class="mls-compass-south"/><path d="M50 29 L50 105 M12 67 L88 67" class="mls-compass-cross"/></svg></div> ';
  if(o.type==='inset')return '<div class="mls-object-inset">'+insetMarkup(o)+'</div>';
  if(o.type==='metadata')return '<div class="mls-object-metadata">'+esc(o.text).replace(/\n/g,'<br>')+'</div>';
  if(o.type==='note')return '<div class="mls-object-note">'+esc(o.text).replace(/\n/g,'<br>')+'</div>';
