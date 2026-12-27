@@ -67,3 +67,8 @@
  body.mls-printing .mls-object-header,body.mls-printing .mls-resize,body.mls-printing .mls-frame-tag{display:none!important}
  body.mls-printing #map{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
 }
+
+.mls-grid-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:500;pointer-events:none;overflow:visible}
+.mls-grid-overlay path{fill:none;stroke:#263f35;stroke-width:.75;stroke-dasharray:4 3;opacity:.7;vector-effect:non-scaling-stroke}
+.mls-grid-overlay text{font:10px Arial,sans-serif;fill:#17291e;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+@media print{.mls-grid-overlay path{stroke-width:.45;opacity:.65}.mls-grid-overlay text{font-size:8px}}
