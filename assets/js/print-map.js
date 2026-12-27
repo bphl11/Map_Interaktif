@@ -421,7 +421,7 @@
         if(originalView) map.setView(originalView.center,originalView.zoom,{animate:false});
         originalView=null; originalStyle=null; printPrepared=false;
     }
-    function openModal(){populateUtmZones();updateLayout();modal.hidden=false;titleInput.focus();}
+    function openModal(){if(typeof window.openMapLayoutStudio==='function'){window.openMapLayoutStudio();return;}window.alert('Map Layout Studio belum siap. Silakan muat ulang halaman.');}
     function closeModal(){modal.hidden=true;}
     function printMap(){
         closeModal();
