@@ -205,7 +205,8 @@
 
   function ensurePanel() {
     const panel = document.getElementById('panel-tren-hotspot');
-    if (!panel || panel === initializedPanel) return false;
+    if (!panel) return false;
+    if (panel === initializedPanel && document.getElementById('trenPbphPanel')) return false;
 
     initializedPanel = panel;
     injectStyle();
@@ -250,8 +251,12 @@
     return true;
   }
 
-  // Panel tren dibuat/dihapus dinamis oleh app.js, sehingga dipantau ringan.
-  setInterval(ensurePanel, 500);
+  // Pantau perubahan DOM secara event-driven; hindari polling setiap 500 ms.
+  ensurePanel();
+  if (document.body && typeof MutationObserver !== 'undefined') {
+    const panelObserver = new MutationObserver(() => ensurePanel());
+    panelObserver.observe(document.body, { childList: true, subtree: true });
+  }
   window.refreshTrenHotspotPBPH = async function () {
     await loadStoredData();
     render(getFilteredData());
