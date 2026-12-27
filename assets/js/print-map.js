@@ -133,10 +133,12 @@
         const info = getProjectionInfo(), b = map.getBounds();
         const westZone = utmZone(b.getWest()), eastZone = utmZone(b.getEast());
         const messages = [];
-        if (typeof window.proj4 !== 'function') messages.push('Library PROJ4 tidak tersedia; grid UTM tidak dapat dihitung.');
-        if (!Number.isFinite(info.zone) || info.zone < 1 || info.zone > 60) messages.push('Zona UTM harus berada pada rentang 1–60.');
-        if (b.getSouth() < -80 || b.getNorth() > 84) messages.push('Sebagian extent berada di luar cakupan lintang UTM standar (-80° s.d. 84°).');
-        if (utmZoneSelect.value === 'auto' && westZone !== eastZone) messages.push('Extent melintasi zona UTM ' + westZone + ' dan ' + eastZone + '; satu zona UTM dapat menimbulkan distorsi. Pilih zona UTM manual yang sesuai atau persempit extent.');
+        if (showUtmGrid.checked) {
+            if (typeof window.proj4 !== 'function') messages.push('Library PROJ4 tidak tersedia; grid UTM tidak dapat dihitung.');
+            if (!Number.isFinite(info.zone) || info.zone < 1 || info.zone > 60) messages.push('Zona UTM harus berada pada rentang 1–60.');
+            if (b.getSouth() < -80 || b.getNorth() > 84) messages.push('Sebagian extent berada di luar cakupan lintang UTM standar (-80° s.d. 84°).');
+            if (utmZoneSelect.value === 'auto' && westZone !== eastZone) messages.push('Extent melintasi zona UTM ' + westZone + ' dan ' + eastZone + '; satu zona UTM dapat menimbulkan distorsi. Pilih zona UTM manual yang sesuai atau persempit extent.');
+        }
         if (scaleMode.value === 'manual') {
             const n = Number(scaleDenominator.value);
             if (!Number.isFinite(n) || n < 1000 || n > 5000000) messages.push('Penyebut skala manual harus antara 1.000 dan 5.000.000.');
@@ -187,8 +189,11 @@
             scaleValidation.textContent = 'Skala aktual berbeda lebih dari 2% dari target. Periksa ukuran cetak dan pengaturan zoom browser.';
             scaleValidation.style.color = '#b3261e';
         }
-        const distance = niceDistance(widthM / 5);
-        const mm = Math.max(20, Math.min(65, (distance / widthM) * c.mapW));
+        // Batang skala dibuat sekitar 34 mm agar muat di kotak skala A3/A4.
+        // Panjang batang dihitung dari jarak yang sama dengan label, tanpa pemotongan.
+        const targetBarMm = 34;
+        const distance = niceDistance(widthM * targetBarMm / c.mapW);
+        const mm = (distance / widthM) * c.mapW;
         printScaleGraphic.innerHTML = '<div class="print-scale-bar" style="width:' + mm + 'mm"><span></span><span></span><span></span><span></span></div><div class="print-scale-labels" style="width:' + mm + 'mm"><span>0</span><span>' + fmtDistance(distance/2) + '</span><span>' + fmtDistance(distance) + '</span></div>';
     }
     function normalizeKawasan(k) {
@@ -260,14 +265,13 @@
             gridSvg.appendChild(svgEl('path',{d,class:'print-grid-line print-grid-geographic'}));
             const x=pointXY(b.getNorth(),lon)[0];
             addGridLabel(Math.abs(lon).toFixed(3)+'° '+(lon < 0 ? 'BB' : 'BT'),x,2,'top');
-            addGridLabel(Math.abs(lon).toFixed(3)+'° '+(lon < 0 ? 'BB' : 'BT'),x,height-2,'bottom');
         }
         const startLat=Math.ceil(b.getSouth()/latStep)*latStep;
         for(let lat=startLat;lat<=b.getNorth();lat+=latStep){
             let d=''; for(let i=0;i<=30;i++){const lon=b.getWest()+lonSpan*i/30;const [x,y]=pointXY(lat,lon);d+=(i?' L ':'M ')+x+' '+y;}
             gridSvg.appendChild(svgEl('path',{d,class:'print-grid-line print-grid-geographic'}));
             const y=pointXY(lat,b.getWest())[1];
-            addGridLabel(Math.abs(lat).toFixed(3)+'° '+(lat<0?'LS':'LU'),2,y,'left');
+            addGridLabel(Math.abs(lat).toFixed(3)+'° '+(lat<0?'LS':'LU'),width-2,y,'right');
         }
     }
     function drawUtmGrid(width,height,b,info) {
@@ -287,7 +291,7 @@
             }
             gridSvg.appendChild(svgEl('path',{d,class:'print-grid-line print-grid-utm'}));
             const ll=proj4(crs,'EPSG:4326',[x,(minY+maxY)/2]), p=pointXY(ll[1],ll[0]);
-            addGridLabel('E '+Math.round(x).toLocaleString('id-ID'),p[0],2,'top');
+            addGridLabel('E '+Math.round(x).toLocaleString('id-ID'),p[0],height-2,'bottom');
         }
         for(let y=yStart;y<=maxY;y+=step){
             let d='';
