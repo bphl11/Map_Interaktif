@@ -52,11 +52,14 @@ function queueMapResize(){
 }
 function refreshMapDependent(){
  if(!opened||!model)return;
- model.items.forEach(o=>{
-  if(o.type!=='scale')return;
-  const target=objects.querySelector('[data-id="'+o.id+'"] .mls-object-scale');
-  if(target)target.innerHTML=scaleMarkup(o);
- });
+ const scaleItem=model.items.find(o=>o.type==='scale');
+ if(scaleItem){
+  const mode=scaleItem.scaleMode||'auto',current=currentScaleDenominator();
+  const targetDenom=mode==='manual'?Number(scaleItem.scaleDenominator):mode==='rounded'?roundScaleDenominator(current):0;
+  if(targetDenom>0&&Math.abs(current-targetDenom)/targetDenom>0.005)applyScaleDenominator(targetDenom);
+  const target=objects.querySelector('[data-id="'+scaleItem.id+'"] .mls-object-scale');
+  if(target)target.innerHTML=scaleMarkup(scaleItem);
+ }
  drawGrid();
 }
 function scheduleMapRefresh(){
