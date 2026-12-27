@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id), root=$('mapLayoutStudio'), page=$('mlsPage'), frame=$('mlsMapFrame'), objects=$('mlsObjects');
 if(!root||!page||!frame||!objects||typeof map==='undefined'||!map||!window.L)return;
 const KEY='bphl11.map-layout-studio.v1', paper={A3:[420,297],A4:[297,210]};
-let model=null,selected=null,history=[],future=[],opened=false,placeholder=null,oldParent=null,oldNext=null,oldStyle='',oldClass='',drag=null,gridSvg=null,insetMaps={};
+let model=null,selected=null,history=[],future=[],opened=false,placeholder=null,oldParent=null,oldNext=null,oldStyle='',oldClass='',drag=null,gridSvg=null,insetMaps={},oldZoomSnap=null;
 const uid=()=> 'obj-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
 const copy=x=>JSON.parse(JSON.stringify(x));
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -89,7 +89,7 @@ function applyScaleDenominator(target){
   if(!Number.isFinite(current)||current<=0)throw new Error('Skala peta belum dapat dihitung');
   const nextZoom=map.getZoom()+Math.log2(current/target);
   if(nextZoom<map.getMinZoom()||nextZoom>map.getMaxZoom()){say('Skala di luar rentang zoom peta. Ubah penyebut atau cakupan peta.');return false}
-  map.options.zoomSnap=0.01;
+  if(oldZoomSnap===null)oldZoomSnap=map.options.zoomSnap;\n  map.options.zoomSnap=0.01;
   map.setZoom(nextZoom,{animate:false});
   say('Skala diterapkan: 1 : '+target.toLocaleString('id-ID'));
   return true;
@@ -104,7 +104,7 @@ function scaleMarkup(o){
   distance=niceDistance(total*34/mapWidthMm);
   barMm=distance/total*mapWidthMm;
  }catch(e){}
- const mode=o&&o.scaleMode||'rounded';
+ const mode=o&&o.scaleMode||'auto';
  if(mode==='manual'&&o.scaleDenominator)denom=Number(o.scaleDenominator);
  else if(mode==='rounded'&&denom)denom=Math.round(roundScaleDenominator(denom));
  return '<b>SKALA</b><div style="font-weight:700;margin:2px 0">1 : '+(denom?denom.toLocaleString('id-ID'):'—')+'</div><div class="mls-scale-line" style="width:'+barMm+'mm;margin-left:auto;margin-right:auto"></div><div>0 — '+fmt(distance/2)+' — '+fmt(distance)+'</div><small>Cetak 100% / ukuran aktual</small>';
@@ -184,9 +184,9 @@ function renderInspector(){
  const del=$('mlsDelete');if(del)del.onclick=()=>{snap();model.items=model.items.filter(x=>x.id!==selected);selected=null;render()};
  if(o.type==='scale'){
   const modeEl=$('mlsScaleMode'),denomEl=$('mlsScaleDenominator'),presetEl=$('mlsScalePreset'),applyBtn=$('mlsApplyScale');
-  if(modeEl)modeEl.onchange=()=>{snap();o.scaleMode=modeEl.value;if(o.scaleMode==='auto'){render()}else if(o.scaleMode==='rounded'){const target=roundScaleDenominator(currentScaleDenominator());o.scaleDenominator=target;applyScaleDenominator(target);render()}else{render()}};
-  if(applyBtn)applyBtn.onclick=()=>{const target=Number(denomEl&&denomEl.value);if(applyScaleDenominator(target)){snap();o.scaleMode='manual';o.scaleDenominator=target;render()}};
-  if(presetEl)presetEl.onchange=()=>{if(!presetEl.value)return;const target=Number(presetEl.value);if(applyScaleDenominator(target)){snap();o.scaleMode='manual';o.scaleDenominator=target;render()}};
+  if(modeEl)modeEl.onchange=()=>{snap();o.scaleMode=modeEl.value;if(o.scaleMode==='auto'){render()}else if(o.scaleMode==='rounded'){const target=roundScaleDenominator(currentScaleDenominator());if(applyScaleDenominator(target))o.scaleDenominator=target;render()}else{render()}};
+  if(applyBtn)applyBtn.onclick=()=>{const target=Number(denomEl&&denomEl.value);if(!Number.isFinite(target)||target<1000||target>100000000){say('Masukkan penyebut skala 1.000–100.000.000');return}snap();if(applyScaleDenominator(target)){o.scaleMode='manual';o.scaleDenominator=target;render()}};
+  if(presetEl)presetEl.onchange=()=>{if(!presetEl.value)return;const target=Number(presetEl.value);snap();if(applyScaleDenominator(target)){o.scaleMode='manual';o.scaleDenominator=target;render()}};
  }
 }
 function beginDrag(e){
