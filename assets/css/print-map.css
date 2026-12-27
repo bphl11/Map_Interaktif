@@ -53,9 +53,10 @@
 .print-grid-geographic{stroke:rgba(20,75,120,.62);stroke-width:.7;stroke-dasharray:3 3}
 .print-grid-utm{stroke:rgba(25,85,45,.72);stroke-width:.85;stroke-dasharray:5 2}
 .print-grid-label{position:absolute;z-index:4;white-space:nowrap;background:rgba(255,255,255,.92);border:.2mm solid #777;padding:.5mm .8mm;font:6pt Arial,sans-serif;color:#111;line-height:1;transform:translate(-50%,-50%)}
-.print-grid-label.left{transform:translateY(-50%);left:1mm!important}
+.print-grid-label.left{transform:translateY(-50%);left:4mm!important}
 .print-grid-label.top{transform:translate(-50%,0)}
-.print-grid-label.bottom{transform:translate(-50%,-100%)}\n.print-grid-label.right{transform:translate(-100%,-50%);left:auto!important;}
+.print-grid-label.bottom{transform:translate(-50%,-100%)}
+.print-grid-label.right{transform:translate(-100%,-50%);left:auto!important;right:4mm!important;}
 #printFooterMeta{font-size:6.5pt}
 @media print{
  .print-coordinate-grid{overflow:visible!important}
@@ -64,4 +65,63 @@
  .print-grid-utm{stroke:#27613b!important;stroke-width:.7!important;stroke-dasharray:4 2!important}
  .print-page-footer{justify-content:space-between!important;gap:5mm!important}
  .print-page-footer span{max-width:48%;font-size:6.5pt!important}
+}
+
+
+/* Penyempurnaan layout cetak berdasarkan evaluasi PDF A3 PR #7 */
+.print-grid-label{
+  font-size:7.1pt!important;
+  padding:.75mm 1mm!important;
+  border:.2mm solid #555!important;
+  border-radius:.4mm!important;
+  box-shadow:0 .15mm .5mm rgba(0,0,0,.12)!important;
+}
+.print-legend{
+  width:53mm!important;
+  padding:3.5mm!important;
+  font-size:8.2pt!important;
+}
+.print-legend-title{font-size:9pt!important;margin-bottom:2.5mm!important;padding-bottom:1.5mm!important}
+.print-legend-item{gap:2.5mm!important;margin:1.6mm 0!important;line-height:1.25!important}
+.print-legend-swatch{width:6mm!important;height:4mm!important}
+.print-filter-summary{
+  width:65mm!important;
+  padding:3.2mm!important;
+  font-size:7.2pt!important;
+}
+.print-summary-title{font-size:8.5pt!important;margin-bottom:2mm!important}
+.print-summary-filter{font-size:6.8pt!important;margin-bottom:2mm!important}
+.print-summary-row{padding:1.1mm 0!important;gap:2mm!important}
+.print-summary-row i{width:4mm!important;height:3.2mm!important}
+.print-inset-map{
+  position:fixed!important;
+  right:calc(var(--print-margin) + 3mm)!important;
+  top:calc(var(--print-map-top) + 25mm)!important;
+  z-index:9000!important;
+  width:48mm!important;
+  height:31mm!important;
+  padding:1mm!important;
+  box-sizing:border-box!important;
+  background:rgba(255,255,255,.97)!important;
+  border:.25mm solid #444!important;
+  font-family:Arial,sans-serif!important;
+}
+.print-inset-map[hidden]{display:none!important}
+.print-inset-title{
+  font-size:6.5pt!important;
+  font-weight:800!important;
+  text-align:center!important;
+  height:3.5mm!important;
+  letter-spacing:.05em!important;
+}
+.print-inset-map svg{display:block!important;width:100%!important;height:calc(100% - 3.5mm)!important}
+.print-scale-note{font-size:5.8pt!important;text-align:center!important;margin-top:.8mm!important;color:#333!important}
+.print-page-footer{gap:5mm!important;align-items:flex-start!important}
+#printFooterSource,#printFooterMeta{font-size:6.5pt!important;line-height:1.25!important;max-width:49%!important;overflow-wrap:anywhere!important}
+@media print{
+ .print-grid-label{font-size:7.1pt!important;padding:.65mm .9mm!important}
+ .print-legend{font-size:8.2pt!important}
+ .print-filter-summary{font-size:7.2pt!important}
+ .print-inset-map{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .print-scale-note{font-size:5.8pt!important}
 }

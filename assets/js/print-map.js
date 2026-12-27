@@ -13,6 +13,8 @@
     const titleInput = $id('printMapTitle');
     const subtitleInput = $id('printMapSubtitle');
     const noteInput = $id('printMapNote');
+    const dataSourceInput = $id('printDataSource');
+    const dataYearInput = $id('printDataYear');
     const paperSize = $id('printPaperSize');
     const orientation = $id('printOrientation');
     const scaleMode = $id('printScaleMode');
@@ -38,6 +40,11 @@
     const printScaleText = $id('printScaleText');
     const printScaleGraphic = $id('printScaleGraphic');
     const printNorthArrow = $id('printNorthArrow');
+    const printInsetMap = $id('printInsetMap');
+    const printInsetExtent = $id('printInsetExtent');
+    const printInsetKalsel = $id('printInsetKalsel');
+    const showInset = $id('printShowInset');
+    const footerSource = $id('printFooterSource');
     const printFilterSummary = $id('printFilterSummary');
     const footerMeta = $id('printFooterMeta');
 
@@ -172,18 +179,27 @@
         }
     }
     function niceDistance(m) {
-        const candidates = [50,100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000,100000,200000,250000];
-        return candidates.reduce((a,b) => Math.abs(b-m) < Math.abs(a-m) ? b : a, candidates[0]);
+        // Pilih jarak 1/2/5 x 10^n di bawah target agar batang tidak melebihi lebar kotak.
+        if (!Number.isFinite(m) || m <= 0) return 100;
+        const power = Math.pow(10, Math.floor(Math.log10(m)));
+        const normalized = m / power;
+        const factor = normalized >= 5 ? 5 : normalized >= 2 ? 2 : 1;
+        return factor * power;
     }
     function fmtDistance(m) { return m >= 1000 ? (m/1000).toLocaleString('id-ID') + ' km' : Math.round(m) + ' m'; }
     function mapWidthGroundMeters() {
-        const b = map.getBounds(), center = b.getCenter(), info = getProjectionInfo();
-        if (typeof window.proj4 === 'function') {
-            const p1 = proj4('EPSG:4326', utmCrs(info.zone, info.south), [b.getWest(), center.lat]);
-            const p2 = proj4('EPSG:4326', utmCrs(info.zone, info.south), [b.getEast(), center.lat]);
-            return Math.abs(p2[0] - p1[0]);
+        // Jarak geodesik menghindari distorsi satu zona UTM untuk peta regional lintas zona.
+        const b = map.getBounds(), center = b.getCenter();
+        // Aproksimasi panjang paralel dengan segmen geodesik kecil, bukan satu chord lintas wilayah.
+        const segments = 64;
+        let total = 0, previous = L.latLng(center.lat, b.getWest());
+        for (let i = 1; i <= segments; i++) {
+            const lon = b.getWest() + (b.getEast() - b.getWest()) * i / segments;
+            const next = L.latLng(center.lat, lon);
+            total += previous.distanceTo(next);
+            previous = next;
         }
-        return L.latLng(center.lat, b.getWest()).distanceTo(L.latLng(center.lat, b.getEast()));
+        return total;
     }
     function updateScale(c) {
         const widthM = mapWidthGroundMeters();
@@ -198,8 +214,8 @@
         // Panjang batang dihitung dari jarak yang sama dengan label, tanpa pemotongan.
         const targetBarMm = 34;
         const distance = niceDistance(widthM * targetBarMm / c.mapW);
-        const mm = (distance / widthM) * c.mapW;
-        printScaleGraphic.innerHTML = '<div class="print-scale-bar" style="width:' + mm + 'mm"><span></span><span></span><span></span><span></span></div><div class="print-scale-labels" style="width:' + mm + 'mm"><span>0</span><span>' + fmtDistance(distance/2) + '</span><span>' + fmtDistance(distance) + '</span></div>';
+        const mm = Math.min(targetBarMm, (distance / widthM) * c.mapW);
+        printScaleGraphic.innerHTML = '<div class="print-scale-bar" style="width:' + mm.toFixed(2) + 'mm"><span></span><span></span><span></span><span></span></div><div class="print-scale-labels" style="width:' + mm.toFixed(2) + 'mm"><span>0</span><span>' + fmtDistance(distance/2) + '</span><span>' + fmtDistance(distance) + '</span></div><div class="print-scale-note">Cetak pada ukuran aktual / 100%</div>';
     }
     function normalizeKawasan(k) {
         const key = String(k || '').trim().toUpperCase();
@@ -260,10 +276,17 @@
         return [p.x, p.y];
     }
     function addGridLabel(text, x, y, cls) {
+        const edge = cls === 'top' || cls === 'bottom' ? 'x' : 'y';
+        const px = edge === 'x' ? x : y;
+        const minGap = (cls === 'top' || cls === 'bottom' ? 24 : 20) * 96 / 25.4;
+        const previous = Array.from(coordinateGrid.querySelectorAll('.print-grid-label.' + cls));
+        if (previous.some(el => Math.abs(Number.parseFloat(edge === 'x' ? el.style.left : el.style.top) - px) < minGap)) return;
         const el = document.createElement('span');
         el.className = 'print-grid-label ' + cls;
         el.textContent = text;
-        el.style.left = x + 'px'; el.style.top = y + 'px';
+        const inset = 4 * 96 / 25.4;
+        el.style.left = (cls === 'right' ? x - inset : cls === 'left' ? inset : Math.max(18, Math.min(coordinateGrid.clientWidth - 18, x))) + 'px';
+        el.style.top = (cls === 'top' ? inset : cls === 'bottom' ? coordinateGrid.clientHeight - inset : Math.max(10, Math.min(coordinateGrid.clientHeight - 10, y))) + 'px';
         coordinateGrid.appendChild(el);
     }
     function drawGraticule(width, height, b) {
@@ -330,8 +353,29 @@
     function updateFooterMeta() {
         const info=getProjectionInfo();
         const b=map.getBounds(), crosses=utmZone(b.getWest())!==utmZone(b.getEast());
-        const crs=showUtmGrid.checked ? (crosses ? 'WGS 84 • UTM lintas zona (perlu perhatian)' : info.crs) : 'WGS 84 • Koordinat geografis';
-        footerMeta.textContent=crs+' • Dibuat: '+new Date().toLocaleDateString('id-ID');
+        const epsg=(info.south?'327':'326')+String(info.zone).padStart(2,'0');
+        const crs=showUtmGrid.checked && !crosses ? info.crs+' (EPSG:'+epsg+')' : 'Grid geografis WGS 84 (EPSG:4326)';
+        footerMeta.textContent=crs+' • Basemap Web Mercator (EPSG:3857) • Dicetak: '+new Date().toLocaleDateString('id-ID');
+        footerSource.textContent='Sumber: '+(dataSourceInput.value.trim()||'Tidak dicantumkan')+' • Tahun data: '+(dataYearInput.value.trim()||'Tidak dicantumkan');
+    }
+    function updateInsetMap() {
+        if (!printInsetMap || !showInset) return;
+        printInsetMap.hidden = !showInset.checked;
+        if (!showInset.checked) return;
+        const b = map.getBounds();
+        const x = lon => 12 + ((lon - 95) / 46) * 196;
+        const y = lat => 14 + ((6 - lat) / 17) * 82;
+        const west = Math.max(95, Math.min(141, b.getWest()));
+        const east = Math.max(95, Math.min(141, b.getEast()));
+        const north = Math.max(-11, Math.min(6, b.getNorth()));
+        const south = Math.max(-11, Math.min(6, b.getSouth()));
+        const left = x(west), right = x(east), top = y(north), bottom = y(south);
+        printInsetExtent.setAttribute('x', left.toFixed(1));
+        printInsetExtent.setAttribute('y', top.toFixed(1));
+        printInsetExtent.setAttribute('width', Math.max(2, right-left).toFixed(1));
+        printInsetExtent.setAttribute('height', Math.max(2, bottom-top).toFixed(1));
+        printInsetKalsel.setAttribute('cx', x(115.5).toFixed(1));
+        printInsetKalsel.setAttribute('cy', y(-3.2).toFixed(1));
     }
     function updateLayout() {
         const c=applyPaperLayout();
@@ -343,6 +387,7 @@
         coordinateGrid.hidden=!(showCoordinates.checked||showUtmGrid.checked);
         printNorthArrow.hidden=!showNorthArrow.checked;
         printFilterSummary.hidden=!showFilterNote.checked;
+        updateInsetMap();
         document.querySelector('.print-page-info').style.display='none';
         scaleDenominator.disabled=scaleMode.value!=='manual';
         buildLegend(); areaSummary(); updateScale(c); updateFooterMeta();
@@ -392,8 +437,8 @@
     $id('btnCancelPrintMap').addEventListener('click',closeModal);
     $id('btnPrintMap').addEventListener('click',printMap);
     modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
-    [titleInput,subtitleInput,noteInput,paperSize,orientation,extentMode,scaleMode,scaleDenominator,utmZoneSelect,
-        showLegend,showScale,showCoordinates,showUtmGrid,showNorthArrow,showFilterNote]
+    [titleInput,subtitleInput,noteInput,dataSourceInput,dataYearInput,paperSize,orientation,extentMode,scaleMode,scaleDenominator,utmZoneSelect,
+        showLegend,showScale,showCoordinates,showUtmGrid,showNorthArrow,showInset,showFilterNote]
         .forEach(el=>el.addEventListener('change',updateLayout));
     scaleMode.addEventListener('change',()=>{scaleDenominator.disabled=scaleMode.value!=='manual';updateLayout();});
     window.addEventListener('beforeprint',()=>{if(!printPrepared)preparePrint();});
