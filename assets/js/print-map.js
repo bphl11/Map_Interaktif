@@ -344,7 +344,8 @@
     function updateFooterMeta() {
         const info=getProjectionInfo();
         const b=map.getBounds(), crosses=utmZone(b.getWest())!==utmZone(b.getEast());
-        const crs=showUtmGrid.checked && !crosses ? info.crs+' (EPSG:326'+String(info.zone).padStart(2,'0')+')' : 'Grid geografis WGS 84 (EPSG:4326)';
+        const epsg=(info.south?'327':'326')+String(info.zone).padStart(2,'0');
+        const crs=showUtmGrid.checked && !crosses ? info.crs+' (EPSG:'+epsg+')' : 'Grid geografis WGS 84 (EPSG:4326)';
         footerMeta.textContent=crs+' • Basemap Web Mercator (EPSG:3857) • Dicetak: '+new Date().toLocaleDateString('id-ID');
         footerSource.textContent='Sumber: '+(dataSourceInput.value.trim()||'Tidak dicantumkan')+' • Tahun data: '+(dataYearInput.value.trim()||'Tidak dicantumkan');
     }
