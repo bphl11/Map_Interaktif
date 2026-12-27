@@ -40,7 +40,7 @@
    <select class="mls-select" id="mlsOrientation"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select>
    <button class="mls-btn" id="mlsUndo">↶ Undo</button><button class="mls-btn" id="mlsRedo">↷ Redo</button>
    <button class="mls-btn" id="mlsSave">Simpan</button><button class="mls-btn" id="mlsLoad">Buka</button>
-   <button class="mls-btn" id="mlsExportJson">JSON</button><button class="mls-btn primary" id="mlsExportPdf">Ekspor PDF</button>
+   <button class="mls-btn" id="mlsExportJson">JSON</button><button class="mls-btn" id="mlsImportJson">Impor</button><input id="mlsJsonFile" type="file" accept=".json,application/json" hidden><button class="mls-btn primary" id="mlsExportPdf">Ekspor PDF</button>
    <button class="mls-btn dark" id="mlsClose">Tutup</button>
   </div>
  </header>
@@ -54,7 +54,7 @@
     <button class="mls-tool" data-add="note">＋ Keterangan</button><button class="mls-tool" id="mlsAddImage">＋ Gambar / Logo</button>
    </div><input type="file" id="mlsImageFile" accept="image/*" hidden></section>
    <section class="mls-panel-section"><h3>Template</h3><label class="mls-field">Preset layout<select id="mlsTemplate"><option value="bphl">BPHL XI — Standar</option><option value="thematic">Peta Tematik Kehutanan</option><option value="minimal">Peta Minimalis</option></select></label><button class="mls-btn" id="mlsApplyTemplate">Terapkan template</button></section>
-   <section><h3>Objek layout</h3><ul class="mls-layer-list" id="mlsLayers"></ul><p class="mls-muted">Pilih objek untuk mengubah properti. Geser objek pada halaman; gunakan sudut kanan bawah untuk mengubah ukuran.</p></section>
+   <section class="mls-panel-section"><h3>Grid koordinat</h3><label class="mls-field">Tampilan grid<select id="mlsGridMode"><option value="none">Tanpa grid</option><option value="geo">Geografis (DMS/desimal)</option><option value="utm">UTM (meter)</option><option value="both">Geografis + UTM</option></select></label><label class="mls-field">Zona UTM<select id="mlsGridZone"><option value="50">50S — Kalimantan Selatan</option><option value="51">51S</option><option value="49">49S</option></select></label><p class="mls-muted">Grid dihitung dari extent peta dan WGS 84. Pastikan zona sesuai lokasi peta.</p></section><section><h3>Objek layout</h3><ul class="mls-layer-list" id="mlsLayers"></ul><p class="mls-muted">Pilih objek untuk mengubah properti. Geser objek pada halaman; gunakan sudut kanan bawah untuk mengubah ukuran.</p></section>
   </aside>
   <main class="mls-stage"><div class="mls-page" id="mlsPage" aria-label="Kanvas layout peta">
    <div class="mls-map-frame" id="mlsMapFrame"><div class="mls-frame-tag" id="mlsMapHandle">MAP FRAME · Peta aktif Map_Interaktif</div></div>
