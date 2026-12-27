@@ -19,7 +19,7 @@ const defaults=()=>({paper:'A3',orientation:'landscape',template:'bphl-cartograp
 {id:uid(),type:'inset',name:'Diagram lokasi Indonesia',text:'DIAGRAM LOKASI\nINDONESIA',x:72,y:25,w:27,h:37,fontSize:8,align:'left',insetBasemap:'esri-gray',insetContent:'indonesia',insetArea:4,insetSize:27},
 {id:uid(),type:'metadata',name:'Informasi peta',text:'INFORMASI PETA\nEdisi                 : Edisi I - 2026\nProyeksi             : Transverse Mercator (UTM)\nSistem grid         : Geografis (DMS) dan UTM Zona 50S\nDatum horizontal: WGS 1984',x:72,y:64,w:27,h:10,fontSize:7,align:'left'},
 {id:uid(),type:'note',name:'Hak cipta',text:'Hak Cipta: Hak cipta dilindungi undang-undang. Dilarang memperbanyak, mengubah, atau menyebarluaskan peta ini tanpa izin tertulis dari penerbit.',x:72,y:75,w:27,h:5,fontSize:7,align:'left'},
-{id:uid(),type:'legend',name:'Keterangan',text:'Batas Provinsi|#5476c8\nBatas desa/kelurahan|#777777\nGrid geografis|#4b91bf',x:72,y:81,w:27,h:10,fontSize:7,align:'left'},
+{id:uid(),type:'legend',name:'Keterangan',text:'',legendSources:[],legendEntries:[],x:72,y:81,w:27,h:10,fontSize:7,align:'left'},
 {id:uid(),type:'metadata',name:'Sumber data dan riwayat',text:'SUMBER DATA DAN RIWAYAT PETA\nPeta dasar: Esri, HERE, Garmin\nBatas Administrasi BIG, 2022\nDibuat: 27 Desember 2026',x:72,y:93,w:27,h:6,fontSize:7,align:'left'}
 ]});
 function say(t){$('mlsStatus').textContent=t}
@@ -261,7 +261,7 @@ function beginDrag(e){
 function moveDrag(e){if(!drag)return;const el=objects.querySelector('[data-id="'+drag.id+'"]');if(!el)return;let dx=(e.clientX-drag.x)/drag.pw*100,dy=(e.clientY-drag.y)/drag.ph*100,o=model.items.find(x=>x.id===drag.id),r=drag.rect;if(drag.resize){o.w=Math.max(2,r.w+dx);o.h=Math.max(1,r.h+dy)}else{o.x=Math.max(0,Math.min(100-r.w,r.x+dx));o.y=Math.max(0,Math.min(100-r.h,r.y+dy))}pct(el,o)}
 function endDrag(e){if(!drag)return;const el=e.currentTarget;el.removeEventListener('pointermove',moveDrag);drag=null;render()}
 function add(type,extra={}){
- const presets={title:['Judul baru','Teks judul'],subtitle:['Subjudul','Keterangan instansi'],text:['Teks','Tulis keterangan'],note:['Keterangan','Catatan peta'],legend:['Legenda','HL|#58a832\nHPT|#a4dc42\nHP|#f3e94e'],scale:['Skala',''],north:['Arah utara','N'],inset:['Peta indeks','INDONESIA · KALIMANTAN SELATAN'],metadata:['Metadata','Sumber data: ...\nTahun data: ...\nSistem koordinat: ...']};
+ const presets={title:['Judul baru','Teks judul'],subtitle:['Subjudul','Keterangan instansi'],text:['Teks','Tulis keterangan'],note:['Keterangan','Catatan peta'],legend:['Legenda',''],scale:['Skala',''],north:['Arah utara','N'],inset:['Peta indeks','INDONESIA · KALIMANTAN SELATAN'],metadata:['Metadata','Sumber data: ...\nTahun data: ...\nSistem koordinat: ...']};
  const p=presets[type]||['Objek',''];snap();const o={id:uid(),type,name:p[0],text:p[1],x:30,y:35,w:type==='title'?40:20,h:type==='title'?7:12,fontSize:10,align:'left',visible:true,...extra};model.items.push(o);selected=o.id;render();say('Elemen ditambahkan');
 }
 function setPaper(p,o){model.paper=p;model.orientation=o;render()}
@@ -302,7 +302,7 @@ function close(){
  queueMapResize();
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(model));say('Layout tersimpan di browser ini')}catch(e){say('Gagal menyimpan: '+e.message)}}
-function load(){try{let saved=JSON.parse(localStorage.getItem(KEY)||'null');if(!saved||!Array.isArray(saved.items))return defaults();if(!saved.template)return defaults();return saved}catch(e){return defaults()}}
+function load(){try{let saved=JSON.parse(localStorage.getItem(KEY)||'null');if(!saved||!Array.isArray(saved.items))return defaults();if(!saved.template)return defaults();saved.items.forEach(o=>{if(o.type==='legend'&&!Array.isArray(o.legendSources)&&!Array.isArray(o.legendEntries)&&o.text==='Batas Provinsi|#5476c8\nBatas desa/kelurahan|#777777\nGrid geografis|#4b91bf')o.text=''});return saved}catch(e){return defaults()}}
 function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function exportJSON(){download('layout-bphl-xi.json',JSON.stringify(model,null,2),'application/json')}
 function doPrint(){map.invalidateSize({pan:false});const [pw,ph]=dims();document.documentElement.style.setProperty('--mls-print-size',model.paper);document.documentElement.style.setProperty('--mls-print-orientation',model.orientation);document.documentElement.style.setProperty('--mls-print-width',pw+'mm');document.documentElement.style.setProperty('--mls-print-height',ph+'mm');document.body.classList.add('mls-printing');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('mls-printing'),800)},250)}
