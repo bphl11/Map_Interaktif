@@ -53,10 +53,10 @@
 .print-grid-geographic{stroke:rgba(20,75,120,.62);stroke-width:.7;stroke-dasharray:3 3}
 .print-grid-utm{stroke:rgba(25,85,45,.72);stroke-width:.85;stroke-dasharray:5 2}
 .print-grid-label{position:absolute;z-index:4;white-space:nowrap;background:rgba(255,255,255,.92);border:.2mm solid #777;padding:.5mm .8mm;font:6pt Arial,sans-serif;color:#111;line-height:1;transform:translate(-50%,-50%)}
-.print-grid-label.left{transform:translateY(-50%);left:1mm!important}
+.print-grid-label.left{transform:translateY(-50%);left:4mm!important}
 .print-grid-label.top{transform:translate(-50%,0)}
 .print-grid-label.bottom{transform:translate(-50%,-100%)}
-.print-grid-label.right{transform:translate(-100%,-50%);left:auto!important;}
+.print-grid-label.right{transform:translate(-100%,-50%);left:auto!important;right:4mm!important;}
 #printFooterMeta{font-size:6.5pt}
 @media print{
  .print-coordinate-grid{overflow:visible!important}
