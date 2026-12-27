@@ -95,3 +95,11 @@
 .mls-page.mls-cartographic .mls-object-note{font-size:clamp(6px,.5vw,8px);line-height:1.35}
 .mls-page.mls-cartographic .mls-object-scale{border:0;background:transparent;padding:0}
 .mls-page.mls-cartographic .mls-scale-line{height:5px}
+
+.mls-scale-editor{margin:12px 0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc}
+.mls-scale-editor>strong{display:block;font-size:12px;margin-bottom:8px;color:#233b63}
+.mls-scale-editor .mls-field{display:block;margin:7px 0;font-size:11px}
+.mls-scale-editor input,.mls-scale-editor select{width:100%;box-sizing:border-box;margin-top:4px;padding:6px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;color:#1f2937}
+.mls-scale-editor input:disabled{background:#edf0f4;color:#788392}
+.mls-scale-editor .mls-muted{font-size:10px;line-height:1.45;color:#64748b}
+.mls-scale-editor .mls-btn{width:100%;padding:8px;border:0;border-radius:5px;background:#315d37;color:#fff;font-weight:700;cursor:pointer}

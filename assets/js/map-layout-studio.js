@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id), root=$('mapLayoutStudio'), page=$('mlsPage'), frame=$('mlsMapFrame'), objects=$('mlsObjects');
 if(!root||!page||!frame||!objects||typeof map==='undefined'||!map||!window.L)return;
 const KEY='bphl11.map-layout-studio.v1', paper={A3:[420,297],A4:[297,210]};
-let model=null,selected=null,history=[],future=[],opened=false,placeholder=null,oldParent=null,oldNext=null,oldStyle='',oldClass='',drag=null,gridSvg=null,insetMaps={};
+let model=null,selected=null,history=[],future=[],opened=false,placeholder=null,oldParent=null,oldNext=null,oldStyle='',oldClass='',drag=null,gridSvg=null,insetMaps={},oldZoomSnap=null;
 const uid=()=> 'obj-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
 const copy=x=>JSON.parse(JSON.stringify(x));
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -52,11 +52,14 @@ function queueMapResize(){
 }
 function refreshMapDependent(){
  if(!opened||!model)return;
- model.items.forEach(o=>{
-  if(o.type!=='scale')return;
-  const target=objects.querySelector('[data-id="'+o.id+'"] .mls-object-scale');
-  if(target)target.innerHTML=scaleMarkup();
- });
+ const scaleItem=model.items.find(o=>o.type==='scale');
+ if(scaleItem){
+  const mode=scaleItem.scaleMode||'auto',current=currentScaleDenominator();
+  const targetDenom=mode==='manual'?Number(scaleItem.scaleDenominator):mode==='rounded'?roundScaleDenominator(current):0;
+  if(targetDenom>0&&Math.abs(current-targetDenom)/targetDenom>0.005)applyScaleDenominator(targetDenom);
+  const target=objects.querySelector('[data-id="'+scaleItem.id+'"] .mls-object-scale');
+  if(target)target.innerHTML=scaleMarkup(scaleItem);
+ }
  drawGrid();
 }
 function scheduleMapRefresh(){
@@ -69,10 +72,45 @@ function dims(){const [w,h]=size();return [w,h]}
 function pct(el,o){el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.width=o.w+'%';el.style.height=o.h+'%'}
 function niceDistance(m){const p=10**Math.floor(Math.log10(Math.max(1,m))),n=m/p;return (n>=5?5:n>=2?2:1)*p}
 function fmt(m){return m>=1000?(m/1000).toLocaleString('id-ID',{maximumFractionDigits:1})+' km':m.toLocaleString('id-ID')+' m'}
-function scaleMarkup(){
+function currentScaleDenominator(){
+ const b=map.getBounds(),lat=b.getCenter().lat;let total=0,prev=L.latLng(lat,b.getWest());
+ for(let i=1;i<=64;i++){const p=L.latLng(lat,b.getWest()+(b.getEast()-b.getWest())*i/64);total+=prev.distanceTo(p);prev=p}
+ const mapWidthMm=dims()[0]*model.frame.w/100;
+ return total/(mapWidthMm/1000);
+}
+function roundScaleDenominator(value){
+ if(!Number.isFinite(value)||value<=0)return 0;
+ const p=10**Math.floor(Math.log10(value)),n=value/p;
+ const choices=[1,1.25,1.5,2,2.5,3,4,5,7.5,10];
+ return choices.reduce((best,v)=>Math.abs(v-n)<Math.abs(best-n)?v:best,choices[0])*p;
+}
+function applyScaleDenominator(target){
+ target=Math.round(Number(target));
+ if(!Number.isFinite(target)||target<1000||target>100000000){say('Penyebut skala harus antara 1.000 dan 100.000.000');return false}
+ try{
+  const current=currentScaleDenominator();
+  if(!Number.isFinite(current)||current<=0)throw new Error('Skala peta belum dapat dihitung');
+  const nextZoom=map.getZoom()+Math.log2(current/target);
+  if(nextZoom<map.getMinZoom()||nextZoom>map.getMaxZoom()){say('Skala di luar rentang zoom peta. Ubah penyebut atau cakupan peta.');return false}
+  if(oldZoomSnap===null)oldZoomSnap=map.options.zoomSnap;
+  map.options.zoomSnap=0.01;
+  map.setZoom(nextZoom,{animate:false});
+  say('Skala diterapkan: 1 : '+target.toLocaleString('id-ID'));
+  return true;
+ }catch(e){say('Gagal menerapkan skala: '+e.message);return false}
+}
+function scaleMarkup(o){
  let distance=50000,barMm=34,denom=0;
- try{const b=map.getBounds(),lat=b.getCenter().lat;let total=0,prev=L.latLng(lat,b.getWest());for(let i=1;i<=64;i++){let p=L.latLng(lat,b.getWest()+(b.getEast()-b.getWest())*i/64);total+=prev.distanceTo(p);prev=p}const mapWidthMm=dims()[0]*model.frame.w/100;distance=niceDistance(total*34/mapWidthMm);barMm=distance/total*mapWidthMm;denom=Math.round(total/(mapWidthMm/1000))}
- catch(e){}
+ try{
+  const total=currentScaleDenominator()*(dims()[0]*model.frame.w/100)/1000;
+  const mapWidthMm=dims()[0]*model.frame.w/100;
+  denom=Math.round(currentScaleDenominator());
+  distance=niceDistance(total*34/mapWidthMm);
+  barMm=distance/total*mapWidthMm;
+ }catch(e){}
+ const mode=o&&o.scaleMode||'auto';
+ if(mode==='manual'&&o.scaleDenominator)denom=Number(o.scaleDenominator);
+ else if(mode==='rounded'&&denom)denom=Math.round(roundScaleDenominator(denom));
  return '<b>SKALA</b><div style="font-weight:700;margin:2px 0">1 : '+(denom?denom.toLocaleString('id-ID'):'—')+'</div><div class="mls-scale-line" style="width:'+barMm+'mm;margin-left:auto;margin-right:auto"></div><div>0 — '+fmt(distance/2)+' — '+fmt(distance)+'</div><small>Cetak 100% / ukuran aktual</small>';
 }
 function legendMarkup(o){return '<div class="mls-legend-title">LEGENDA</div>'+String(o.text||'').split('\n').filter(Boolean).map(s=>{let p=s.split('|');return '<div class="mls-legend-item"><i class="mls-swatch" style="background:'+escA(p[1]||'#aaa')+'"></i>'+esc(p[0])+'</div>'}).join('')}
@@ -100,7 +138,7 @@ function markup(o){
  if(o.type==='title')return '<div class="mls-object-title">'+esc(o.text)+'</div>';
  if(o.type==='subtitle')return '<div class="mls-object-subtitle">'+esc(o.text)+'</div>';
  if(o.type==='legend')return '<div class="mls-object-legend">'+legendMarkup(o)+'</div>';
- if(o.type==='scale')return '<div class="mls-object-scale">'+scaleMarkup()+'</div>';
+ if(o.type==='scale')return '<div class="mls-object-scale">'+scaleMarkup(o)+'</div>';
  if(o.type==='north')return '<div class="mls-object-north">▲<small>'+esc(o.text||'N')+'</small></div>';
  if(o.type==='inset')return '<div class="mls-object-inset">'+insetMarkup(o)+'</div>';
  if(o.type==='metadata')return '<div class="mls-object-metadata">'+esc(o.text).replace(/\n/g,'<br>')+'</div>';
@@ -138,12 +176,22 @@ function renderInspector(){
  const [w,h]=dims();let s='<div class="mls-field-row">'+field('X (mm)','x',(o.x*w/100).toFixed(1))+field('Y (mm)','y',(o.y*h/100).toFixed(1))+'</div><div class="mls-field-row">'+field('Lebar (mm)','w',(o.w*w/100).toFixed(1))+field('Tinggi (mm)','h',(o.h*h/100).toFixed(1))+'</div>';
  if(selected!=='__map__'){
  s+=field('Nama objek','name',o.name,'text');
+ if(o.type==='scale'){
+  const mode=o.scaleMode||'rounded',denom=o.scaleDenominator||1500000;
+  s+='<div class="mls-scale-editor"><strong>Pengaturan skala peta</strong><label class="mls-field">Mode skala<select id="mlsScaleMode"><option value="auto" '+(mode==='auto'?'selected':'')+'>Otomatis mengikuti peta</option><option value="rounded" '+(mode==='rounded'?'selected':'')+'>Otomatis dibulatkan</option><option value="manual" '+(mode==='manual'?'selected':'')+'>Manual (1 : n)</option></select></label><label class="mls-field">Penyebut skala<input id="mlsScaleDenominator" type="number" min="1000" max="100000000" step="1000" value="'+esc(denom)+'" '+(mode==='manual'?'':'disabled')+'></label><label class="mls-field">Pilihan skala<select id="mlsScalePreset"><option value="">Pilih skala standar…</option>'+[250000,500000,750000,1000000,1250000,1500000,2000000,2500000,5000000,10000000].map(v=>'<option value="'+v+'">1 : '+v.toLocaleString('id-ID')+'</option>').join('')+'</select></label><p class="mls-muted">Skala manual mengubah zoom peta utama agar skala numerik dan skala grafis tetap sesuai saat dicetak 100%.</p><button type="button" class="mls-btn" id="mlsApplyScale">Terapkan skala</button></div>';
+ }
  if(o.type!=='image')s+='<label class="mls-field">Isi / teks<textarea data-prop="text">'+esc(o.text||'')+'</textarea></label>';
  s+='<div class="mls-field-row">'+field('Ukuran font (px)','fontSize',o.fontSize||10)+'<label class="mls-field">Perataan<select data-prop="align"><option value="left" '+(o.align==='left'?'selected':'')+'>Kiri</option><option value="center" '+(o.align==='center'?'selected':'')+'>Tengah</option><option value="right" '+(o.align==='right'?'selected':'')+'>Kanan</option></select></label></div><div class="mls-field-row"><label class="mls-field">Warna teks<input data-prop="color" type="color" value="'+escA(o.color||'#17231a')+'"></label><label class="mls-field">Warna latar<input data-prop="background" type="color" value="'+escA(o.background&&o.background!=='transparent'?o.background:'#ffffff')+'"></label></div><label class="mls-field"><span><input type="checkbox" data-prop="border" '+(o.border?'checked':'')+'> Garis tepi</span></label><label class="mls-field"><span><input type="checkbox" data-prop="bold" '+(o.bold?'checked':'')+'> Tebal</span></label><button class="mls-btn" id="mlsDelete">Hapus objek</button>';
  }else s+='<p class="mls-muted">Extent peta mengikuti peta aktif. Gunakan zoom/pan peta sebelum menata elemen.</p>';
  box.innerHTML=s;
  box.querySelectorAll('[data-prop]').forEach(inp=>inp.addEventListener('change',()=>{snap();let k=inp.dataset.prop,v=inp.type==='checkbox'?inp.checked:inp.value;if(['x','y','w','h'].includes(k)){v=parseFloat(v)||0;v=v/(k==='x'||k==='w'?w:h)*100}if(k==='fontSize')v=parseFloat(v)||10;o[k]=v;render()}));
  const del=$('mlsDelete');if(del)del.onclick=()=>{snap();model.items=model.items.filter(x=>x.id!==selected);selected=null;render()};
+ if(o.type==='scale'){
+  const modeEl=$('mlsScaleMode'),denomEl=$('mlsScaleDenominator'),presetEl=$('mlsScalePreset'),applyBtn=$('mlsApplyScale');
+  if(modeEl)modeEl.onchange=()=>{snap();o.scaleMode=modeEl.value;if(o.scaleMode==='auto'){render()}else if(o.scaleMode==='rounded'){const target=roundScaleDenominator(currentScaleDenominator());if(applyScaleDenominator(target))o.scaleDenominator=target;render()}else{render()}};
+  if(applyBtn)applyBtn.onclick=()=>{const target=Number(denomEl&&denomEl.value);if(!Number.isFinite(target)||target<1000||target>100000000){say('Masukkan penyebut skala 1.000–100.000.000');return}snap();if(applyScaleDenominator(target)){o.scaleMode='manual';o.scaleDenominator=target;render()}};
+  if(presetEl)presetEl.onchange=()=>{if(!presetEl.value)return;const target=Number(presetEl.value);snap();if(applyScaleDenominator(target)){o.scaleMode='manual';o.scaleDenominator=target;render()}};
+ }
 }
 function beginDrag(e){
  if(e.button!==0)return;const el=e.currentTarget,id=el.dataset.id,resize=e.target.classList.contains('mls-resize');selected=id;renderLayers();renderInspector();snap();const target=model.items.find(x=>x.id===id),r=page.getBoundingClientRect();drag={id,resize,x:e.clientX,y:e.clientY,rect:{...target},pw:r.width,ph:r.height};el.setPointerCapture(e.pointerId);el.addEventListener('pointermove',moveDrag);el.addEventListener('pointerup',endDrag,{once:true});
@@ -188,6 +236,7 @@ function close(){
  if(placeholder&&placeholder.parentNode){placeholder.parentNode.insertBefore($('map'),placeholder);placeholder.remove()}
  else if(oldParent)oldParent.insertBefore($('map'),oldNext);
  if(gridSvg){gridSvg.remove();gridSvg=null}
+ if(oldZoomSnap!==null){map.options.zoomSnap=oldZoomSnap;oldZoomSnap=null}
  queueMapResize();
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(model));say('Layout tersimpan di browser ini')}catch(e){say('Gagal menyimpan: '+e.message)}}
