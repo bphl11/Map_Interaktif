@@ -1538,6 +1538,169 @@ fetch("Kabupaten.geojson")
 
 // Inisialisasi Select2 secara aman. index.html menyediakan CDN cadangan.
 // Jika kedua CDN Select2 gagal, app.js tetap berjalan dengan select native.
+// Dropdown filter internal: tidak bergantung CDN Select2.
+function initNativeFilterDropdowns(){
+    const configs = [
+        ['#filterKabupaten', 'Pilih Kabupaten'],
+        ['#filterF2025', 'Pilih Kategori Kawasan'],
+        ['#filterNama', 'Pilih Nama PBPH'],
+        ['#filterIndustri', 'Pilih Industri 6000 UP']
+    ];
+
+    configs.forEach(([selector, placeholder]) => {
+        const select = document.querySelector(selector);
+        if (!select || select.dataset.customDropdownReady === '1') return;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'bphl-filter-select';
+        wrapper.dataset.for = select.id;
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'bphl-filter-trigger';
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+
+        const valueText = document.createElement('span');
+        valueText.className = 'bphl-filter-value';
+        const arrow = document.createElement('span');
+        arrow.className = 'bphl-filter-arrow';
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '▾';
+        trigger.append(valueText, arrow);
+
+        const panel = document.createElement('div');
+        panel.className = 'bphl-filter-panel';
+        panel.hidden = true;
+
+        const search = document.createElement('input');
+        search.type = 'search';
+        search.className = 'bphl-filter-search';
+        search.placeholder = 'Cari pilihan...';
+        search.autocomplete = 'off';
+        search.setAttribute('aria-label', 'Cari pilihan filter');
+
+        const list = document.createElement('div');
+        list.className = 'bphl-filter-options';
+        list.setAttribute('role', 'listbox');
+        list.setAttribute('aria-multiselectable', 'true');
+        panel.append(search, list);
+
+        select.insertAdjacentElement('afterend', wrapper);
+        wrapper.append(trigger, panel);
+        select.classList.add('bphl-native-filter-source');
+        select.dataset.customDropdownReady = '1';
+
+        function selectedOptions(){
+            return Array.from(select.options).filter(option => option.selected);
+        }
+
+        function updateLabel(){
+            const selected = selectedOptions();
+            if (!selected.length) {
+                valueText.textContent = placeholder;
+                valueText.classList.add('is-placeholder');
+            } else {
+                const labels = selected.map(option => option.textContent.trim());
+                valueText.textContent = labels.length > 2
+                    ? labels.slice(0, 2).join(', ') + ' +' + (labels.length - 2)
+                    : labels.join(', ');
+                valueText.classList.remove('is-placeholder');
+            }
+            trigger.title = selectedOptions().map(option => option.textContent.trim()).join(', ') || placeholder;
+        }
+
+        function renderOptions(){
+            const query = search.value.trim().toLocaleLowerCase('id');
+            list.replaceChildren();
+            Array.from(select.options).forEach(option => {
+                const labelText = option.textContent.trim();
+                if (!labelText || (query && !labelText.toLocaleLowerCase('id').includes(query))) return;
+
+                const label = document.createElement('label');
+                label.className = 'bphl-filter-option' + (option.selected ? ' is-selected' : '');
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = option.selected;
+                checkbox.value = option.value;
+                const text = document.createElement('span');
+                text.textContent = labelText;
+                label.append(checkbox, text);
+
+                checkbox.addEventListener('change', () => {
+                    const current = Array.from(select.options).find(item => item.value === option.value);
+                    if (current) current.selected = checkbox.checked;
+                    renderOptions();
+                    updateLabel();
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+                label.addEventListener('click', event => {
+                    if (event.target !== checkbox) {
+                        event.preventDefault();
+                        checkbox.checked = !checkbox.checked;
+                        checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                });
+                list.append(label);
+            });
+            if (!list.children.length) {
+                const empty = document.createElement('div');
+                empty.className = 'bphl-filter-empty';
+                empty.textContent = 'Tidak ada pilihan yang cocok';
+                list.append(empty);
+            }
+            updateLabel();
+        }
+
+        function closePanel(){
+            panel.hidden = true;
+            wrapper.classList.remove('is-open');
+            trigger.setAttribute('aria-expanded', 'false');
+        }
+
+        trigger.addEventListener('click', () => {
+            const willOpen = panel.hidden;
+            document.querySelectorAll('.bphl-filter-select.is-open').forEach(item => {
+                item.classList.remove('is-open');
+                const otherPanel = item.querySelector('.bphl-filter-panel');
+                const otherTrigger = item.querySelector('.bphl-filter-trigger');
+                if (otherPanel) otherPanel.hidden = true;
+                if (otherTrigger) otherTrigger.setAttribute('aria-expanded', 'false');
+            });
+            panel.hidden = !willOpen;
+            wrapper.classList.toggle('is-open', willOpen);
+            trigger.setAttribute('aria-expanded', String(willOpen));
+            if (willOpen) {
+                search.value = '';
+                renderOptions();
+                search.focus();
+            }
+        });
+
+        search.addEventListener('input', renderOptions);
+        select.addEventListener('change', () => {
+            renderOptions();
+            updateLabel();
+        });
+
+        const observer = new MutationObserver(() => {
+            renderOptions();
+            updateLabel();
+        });
+        observer.observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ['selected'] });
+
+        document.addEventListener('click', event => {
+            if (!wrapper.contains(event.target)) closePanel();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closePanel();
+        });
+
+        renderOptions();
+        updateLabel();
+    });
+}
+
 (function initFilterSelects(){
     const filterSelects = [
         ['#filterF2025', 'Pilih Kategori'],
@@ -1546,27 +1709,23 @@ fetch("Kabupaten.geojson")
         ['#filterKabupaten', 'Pilih Kabupaten']
     ];
 
-    if (!window.jQuery) {
-        console.error('jQuery tidak tersedia. Periksa CDN utama dan cadangan.');
-        return;
-    }
-
-    if (!$.fn || typeof $.fn.select2 !== 'function') {
-        console.warn('Select2 tidak tersedia. Filter memakai fallback native; penyaringan tetap aktif.');
-        document.documentElement.classList.add('select2-unavailable');
-        return;
-    }
-
-    filterSelects.forEach(([selector, placeholder]) => {
-        const $select = $(selector);
-        if (!$select.length || $select.data('select2')) return;
-        $select.select2({
-            width: '100%',
-            placeholder,
-            closeOnSelect: false,
-            allowClear: true
+    if (window.jQuery && $.fn && typeof $.fn.select2 === 'function') {
+        filterSelects.forEach(([selector, placeholder]) => {
+            const $select = $(selector);
+            if (!$select.length || $select.data('select2')) return;
+            $select.select2({
+                width: '100%',
+                placeholder,
+                closeOnSelect: false,
+                allowClear: true
+            });
         });
-    });
+        return;
+    }
+
+    console.warn('Select2 tidak tersedia; menggunakan dropdown filter internal BPHL.');
+    document.documentElement.classList.add('bphl-custom-filter-active');
+    initNativeFilterDropdowns();
 })();
 // =======================
 // LOAD OPTION DINAMIS
