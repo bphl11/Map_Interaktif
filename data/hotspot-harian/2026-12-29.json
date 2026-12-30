@@ -403,6 +403,37 @@
         "pulau": "",
         "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.50052,
+          -2.20805
+        ]
+      },
+      "properties": {
+        "hs_id": "2026-12-29T16:56:00.000000Z",
+        "date_hotspot_ori": "2026-12-29T16:56:00.000000Z",
+        "provinsi_id": 12,
+        "lat": -2.20805,
+        "long": 115.50052,
+        "sumber": "NASA-NOAA20",
+        "ori_sumber": null,
+        "date_hotspot": "Selasa, 29 Desember 2026 23:56:00",
+        "desa_id": null,
+        "counter": 1,
+        "confidence": 70,
+        "confidence_level": "medium",
+        "kawasan": "",
+        "desa": "Maburai",
+        "kecamatan": "Murung Pudak",
+        "kabkota": "Tabalong",
+        "nama_provinsi": "Kalimantan Selatan",
+        "pulau": "",
+        "route_create": "https://opsroom.sipongidata.my.id/daops/laporan/groundcheck/create/form"
+      }
     }
   ]
 }
